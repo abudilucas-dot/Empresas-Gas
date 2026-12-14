@@ -131,7 +131,7 @@ img,video,canvas{display:block;max-width:100%}
   inset: 0;
   background: #0b1e2c;
 }
-.viewer-stock { object-position: center 50%; }
+.viewer-stock { object-position: center 46%; }
 #visor-p13 iframe {
   opacity: 0;
   pointer-events: none;
@@ -292,6 +292,13 @@ footer p{color:#bdced9;font-size:.84rem}
   .hero-desc{font-size:1rem}
   .hero-actions{margin-top:1.12rem}
   .viewer-scene{height:clamp(14.8rem,66vw,22rem)}
+  .viewer-stock-scene {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: 29rem;
+  }
+  .viewer-stock-scene img { position: absolute; inset: 0; }
+  #catalogo-water .viewer-caption strong { display: block; margin-bottom: .15rem; }
   .company-actions{gap:.35rem .9rem}
   .service-grid{gap:1.65rem}
 }
