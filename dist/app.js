@@ -2,10 +2,14 @@ const viewer = document.querySelector("[data-viewer]");
 const canvas = viewer.querySelector(".viewer-canvas");
 const activate = viewer.querySelector(".viewer-activate");
 const controls = viewer.querySelector(".viewer-controls");
+const detail = viewer.querySelector(".viewer-detail");
+const hint = viewer.querySelector(".viewer-hint");
+const spin = viewer.querySelector(".viewer-spin");
 const options = Array.from(viewer.querySelectorAll("[data-model]"));
-const modelTitle = document.querySelector("#model-title");
-const modelDetail = document.querySelector("#model-detail");
+const heading = document.querySelector("#model-title");
+const description = document.querySelector("#model-detail");
 const status = document.querySelector("#viewer-status");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const models = {
   p13: { title: "P13", detail: "13 kg · Uso residencial", poster: "assets/botijao.webp" },
@@ -14,28 +18,33 @@ const models = {
 let current = "p13";
 let rendered;
 let loading = false;
+let focusControls = false;
 
-function select(key) {
+function selectModel(key) {
+  if (key === current) return;
   current = key;
-  const info = models[key];
+  const model = models[key];
   const poster = viewer.querySelector(".viewer-poster");
-  poster.src = info.poster;
-  poster.alt = `Ilustração de um botijão ${info.title}`;
-  modelTitle.textContent = info.title;
-  modelDetail.textContent = info.detail;
+  poster.src = model.poster;
+  poster.alt = `Ilustração de um botijão ${model.title}`;
+  viewer.dataset.product = key;
+  heading.textContent = model.title;
+  description.textContent = model.detail;
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
   rendered?.select(key);
-  status.textContent = `${info.title} selecionado. ${info.detail}.`;
+  status.textContent = `${model.title} selecionado. ${model.detail}.`;
 }
 
-function disableModel() {
+function usePoster() {
   rendered = undefined;
   viewer.removeAttribute("data-ready");
   controls.hidden = true;
+  hint.hidden = true;
+  spin.hidden = true;
   activate.hidden = false;
   activate.disabled = true;
-  activate.textContent = "Vista estática";
-  status.textContent = "O modelo 3D está indisponível neste navegador. A imagem continua disponível.";
+  activate.textContent = "Vista ilustrada";
+  status.textContent = "A ilustração do botijão está disponível.";
 }
 
 async function enableModel() {
@@ -44,28 +53,72 @@ async function enableModel() {
   activate.textContent = "Carregando…";
   try {
     const { mountModel } = await import("./model.js");
-    rendered = mountModel(canvas, disableModel);
+    rendered = mountModel(canvas, usePoster, motion);
     rendered.select(current);
     viewer.setAttribute("data-ready", "");
-    activate.textContent = "Girar em 3D";
     activate.hidden = true;
     controls.hidden = false;
-    controls.querySelector("button").focus({ preventScroll: true });
-    status.textContent = "Modelo 3D pronto. Arraste na horizontal ou use os botões para girar.";
+    hint.hidden = false;
+    spin.hidden = motion.matches;
+    if (focusControls && document.activeElement === activate) {
+      controls.querySelector("button").focus({ preventScroll: true });
+    }
+    status.textContent = "Modelo 3D pronto. Arraste para girar ou use os botões.";
   } catch {
-    activate.hidden = false;
-    disableModel();
+    usePoster();
   } finally {
     loading = false;
   }
 }
 
-activate.addEventListener("click", enableModel);
-options.forEach((button) => button.addEventListener("click", () => select(button.dataset.model)));
+activate.addEventListener("click", () => {
+  focusControls = true;
+  void enableModel();
+});
+options.forEach((button) => button.addEventListener("click", () => {
+  selectModel(button.dataset.model);
+  void enableModel();
+}));
 controls.addEventListener("click", (event) => {
   const button = event.target.closest("[data-turn]");
   if (button) rendered?.turn(Number(button.dataset.turn));
 });
+detail.addEventListener("click", () => {
+  const next = detail.getAttribute("aria-pressed") === "false";
+  detail.setAttribute("aria-pressed", String(next));
+  detail.textContent = next ? "Vista geral" : "Ver alça";
+  hint.textContent = next ? "Vista da alça" : "Arraste para girar";
+  rendered?.inspect(next);
+});
+spin.addEventListener("click", () => rendered?.spin());
+motion.addEventListener("change", () => {
+  spin.hidden = !rendered || motion.matches;
+});
+
+document.querySelectorAll("[data-show-model]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    selectModel(link.dataset.showModel);
+    void enableModel();
+  });
+});
+
+if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-data: reduce)").matches) {
+  const loadWhenIdle = () => {
+    if ("requestIdleCallback" in window) window.requestIdleCallback(enableModel, { timeout: 1500 });
+    else window.setTimeout(enableModel, 450);
+  };
+  if ("IntersectionObserver" in window) {
+    const modelObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      modelObserver.disconnect();
+      loadWhenIdle();
+    }, { threshold: .18 });
+    modelObserver.observe(viewer);
+  } else {
+    window.addEventListener("load", loadWhenIdle, { once: true });
+  }
+}
 
 const dialog = document.querySelector(".video-dialog");
 const video = dialog.querySelector("video");
@@ -80,20 +133,75 @@ dialog.addEventListener("close", () => {
   play.focus({ preventScroll: true });
 });
 dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) {
-    const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-  }
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
 
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
+const deliverySwitch = document.querySelector(".delivery-switch");
+const deliveryOptions = Array.from(deliverySwitch.querySelectorAll("button"));
+function chooseDelivery(active) {
+  deliverySwitch.closest(".delivery-contact").dataset.selected = active.dataset.delivery;
+  deliveryOptions.forEach((button) => {
+    const selected = button === active;
+    button.setAttribute("aria-pressed", String(selected));
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
+  });
+}
+deliveryOptions.forEach((button) => button.addEventListener("click", () => chooseDelivery(button)));
+chooseDelivery(deliveryOptions[0]);
+deliverySwitch.hidden = false;
+
+if (navigator.clipboard?.writeText) {
+  document.querySelectorAll(".copy-address").forEach((button) => {
+    button.hidden = false;
+    let notice;
+    button.addEventListener("click", async () => {
+      const address = button.closest("article").querySelector("address");
+      try {
+        await navigator.clipboard.writeText(address.innerText.replace(/\n+/g, ", "));
+        button.textContent = "Endereço copiado";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        button.textContent = "Endereço selecionado";
+      }
+      clearTimeout(notice);
+      notice = window.setTimeout(() => { button.textContent = "Copiar endereço"; }, 2600);
+    });
+  });
+}
+
+const header = document.querySelector(".site-header");
+if ("ResizeObserver" in window) {
+  new ResizeObserver(([entry]) => {
+    document.documentElement.style.setProperty("--header-height", `${Math.ceil(entry.target.offsetHeight)}px`);
+  }).observe(header);
+}
+
+if ("IntersectionObserver" in window) {
+  const reveal = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.dataset.reveal = "motion";
-        observer.unobserve(entry.target);
+      if (!entry.isIntersecting) continue;
+      if (!motion.matches) entry.target.dataset.reveal = "motion";
+      reveal.unobserve(entry.target);
+    }
+  }, { threshold: .18 });
+  document.querySelectorAll("[data-reveal]").forEach((element) => reveal.observe(element));
+
+  const links = Array.from(header.querySelectorAll("nav a"));
+  const navObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const currentLink = links.find((link) => link.hash === `#${entry.target.id}`);
+      if (!entry.isIntersecting) currentLink?.removeAttribute("aria-current");
+      else {
+        links.forEach((link) => link.removeAttribute("aria-current"));
+        currentLink?.setAttribute("aria-current", "location");
       }
     }
-  }, { threshold: 0.18 });
-  document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+  }, { rootMargin: "-28% 0px -55%" });
+  document.querySelectorAll("main > section[id]").forEach((section) => navObserver.observe(section));
 }
