@@ -97,26 +97,3 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
   }, { threshold: 0.18 });
   document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
 }
-
-const deliveryForm = document.querySelector("#consulta-bairro");
-const neighborhoodInput = deliveryForm.elements.namedItem("bairro");
-neighborhoodInput.addEventListener("input", () => neighborhoodInput.setCustomValidity(""));
-deliveryForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const values = new FormData(deliveryForm);
-  const neighborhood = String(values.get("bairro")).replace(/\s+/g, " ").trim();
-  if (!neighborhood) {
-    neighborhoodInput.setCustomValidity("Informe o nome do seu bairro.");
-    neighborhoodInput.reportValidity();
-    return;
-  }
-  const product = values.get("produto");
-  const description = product ? ` de ${product}` : "";
-  const destination = new URL(deliveryForm.dataset.whatsapp);
-  destination.searchParams.set(
-    "text",
-    `Olá, Gás Lar! Gostaria de consultar entrega${description} no bairro ${neighborhood}, em Maringá. Qual é a disponibilidade, o prazo e o valor?`,
-  );
-  window.open(destination.href, "_blank", "noopener,noreferrer");
-});
-deliveryForm.hidden = false;
