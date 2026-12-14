@@ -41,16 +41,25 @@
               <div class="viewer-grid" aria-hidden="true"></div>
               <div class="viewer-orbit" aria-hidden="true"></div>
               <img class="viewer-poster" src="assets/botijao.webp" width="700" height="700" alt="Ilustração de um botijão azul P13">
-              <div class="viewer-canvas"></div>
-              <p class="viewer-hint" hidden>Arraste para girar</p>
+              <div class="viewer-canvas" role="region" aria-label="Visor do botijão em 3D" aria-describedby="dica-3d"></div>
+              <p class="viewer-hint" id="dica-3d" hidden>Arraste em qualquer direção</p>
             </div>
             <div class="viewer-caption">
               <div><strong id="model-title">P13</strong><span id="model-detail">13 kg · Uso residencial</span></div>
               <button class="viewer-activate" type="button" aria-controls="viewer-scene">Ativar 3D</button>
-              <div class="viewer-controls" hidden role="group" aria-label="Controles do botijão em 3D">
-                <button type="button" data-turn="-1" aria-label="Girar para a esquerda">‹</button>
-                <button type="button" data-turn="1" aria-label="Girar para a direita">›</button>
-                <button type="button" class="viewer-detail" aria-pressed="false">Ver alça</button>
+              <button type="button" class="viewer-detail" aria-pressed="false" hidden>Ver alça</button>
+            </div>
+            <div class="viewer-navigation" hidden>
+              <div class="viewer-controls" role="group" aria-label="Girar o modelo">
+                <button type="button" data-orbit="left" aria-label="Girar para a esquerda">←</button>
+                <button type="button" data-orbit="right" aria-label="Girar para a direita">→</button>
+                <button type="button" data-orbit="up" aria-label="Girar para cima">↑</button>
+                <button type="button" data-orbit="down" aria-label="Girar para baixo">↓</button>
+              </div>
+              <div class="viewer-presets" role="group" aria-label="Vistas do modelo">
+                <button type="button" data-view="front">Frente</button>
+                <button type="button" data-view="top">Topo</button>
+                <button type="button" data-view="bottom">Por baixo</button>
               </div>
             </div>
           </div>

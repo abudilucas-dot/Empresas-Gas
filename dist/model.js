@@ -66,6 +66,9 @@ function labelTexture(model) {
 
 function buildCylinder(model) {
   const product = new THREE.Group();
+  const body = new THREE.Group();
+  const handle = new THREE.Group();
+  product.add(body, handle);
   const tall = model === "p45";
   const extra = tall ? 1.42 : 0;
   const neck = 2.24 + extra;
@@ -75,29 +78,29 @@ function buildCylinder(model) {
   const trim = finish(tall ? 0x85939b : 0x2b77a8, .24);
   const brass = finish(0xbd8337, .28, .64);
 
-  lathe(product, [
+  lathe(body, [
     [0, .23], [.49, .23], [.61, .25], [.70, .285], [.776, .342],
     [.837, .43], [.881, .535], [.9, .657], [.904, .77],
     [.904, 1.58 + extra], [.893, 1.742 + extra], [.858, 1.866 + extra],
     [.805, 1.974 + extra], [.734, 2.067 + extra], [.64, 2.142 + extra],
     [.53, 2.193 + extra], [.39, 2.225 + extra], [.24, neck], [0, neck],
   ], paint);
-  lathe(product, [[.64,.04], [.69,.04], [.71,.085], [.705,.133], [.664,.345], [.592,.345], [.632,.08], [.64,.04]], dark);
+  lathe(body, [[.64,.04], [.69,.04], [.71,.085], [.705,.133], [.664,.345], [.592,.345], [.632,.08], [.64,.04]], dark);
   const seam = tall ? 1.43 : 1.1;
-  ring(product, .9, .029, seam, trim);
-  ring(product, .681, .021, .09, trim);
-  ring(product, .438, .052, neck + .44, paint);
-  ring(product, .397, .047, neck + .047, dark);
+  ring(body, .9, .029, seam, trim);
+  ring(body, .681, .021, .09, trim);
+  ring(handle, .438, .052, neck + .44, paint);
+  ring(handle, .397, .047, neck + .047, dark);
 
   for (let i = 0; i < 3; i++) {
     const theta = i * Math.PI * 2 / 3 + .45;
-    const brace = mesh(product, new THREE.CapsuleGeometry(.061, .29, 8, 16), paint,
+    const brace = mesh(handle, new THREE.CapsuleGeometry(.061, .29, 8, 16), paint,
       Math.sin(theta) * .421, neck + .235, Math.cos(theta) * .421);
     brace.rotation.set(Math.cos(theta) * .12, 0, -Math.sin(theta) * .12);
   }
-  mesh(product, new THREE.CylinderGeometry(.13, .14, .19, 36), brass, 0, neck + .05);
-  mesh(product, new THREE.CylinderGeometry(.114, .114, .105, 8), brass, 0, neck + .174);
-  ring(product, .071, .012, neck + .232, dark);
+  mesh(handle, new THREE.CylinderGeometry(.13, .14, .19, 36), brass, 0, neck + .05);
+  mesh(handle, new THREE.CylinderGeometry(.114, .114, .105, 8), brass, 0, neck + .174);
+  ring(handle, .071, .012, neck + .232, dark);
 
   const print = new THREE.MeshBasicMaterial({
     map: labelTexture(model),
@@ -107,12 +110,12 @@ function buildCylinder(model) {
     polygonOffsetFactor: -4,
   });
   const spread = 1.09;
-  const stamp = mesh(product, new THREE.CylinderGeometry(.907, .907, .56, 32, 1, true, -spread / 2, spread),
+  const stamp = mesh(body, new THREE.CylinderGeometry(.907, .907, .56, 32, 1, true, -spread / 2, spread),
     print, 0, tall ? 2.32 : 1.58);
   stamp.renderOrder = 2;
   product.scale.setScalar(size);
   product.position.y = -1.48 - .04 * size;
-  return product;
+  return { root: product, body, handleY: product.position.y + (neck + .25) * size };
 }
 
 export function mountModel(container, onLost, motion) {
@@ -130,6 +133,9 @@ export function mountModel(container, onLost, motion) {
   const key = new THREE.DirectionalLight(0xe2f2ff, 2.5);
   key.position.set(-4, 5, 4);
   scene.add(key);
+  const undersideFill = new THREE.DirectionalLight(0xb0d5ff, .72);
+  undersideFill.position.set(-2, -4, 3);
+  scene.add(undersideFill);
 
   const plinth = new THREE.Group();
   const graphite = finish(0x152d3e, .41, .36);
@@ -143,10 +149,16 @@ export function mountModel(container, onLost, motion) {
   const models = new Map();
   let current;
   let outgoing;
-  let angle = -.63;
-  let targetAngle = -.32;
-  let pitch = .22;
-  let targetPitch = .22;
+  const defaultView = { azimuth: .32, elevation: .19 };
+  const handleViewElevation = .45;
+  const halfTurn = Math.PI;
+  const pole = halfTurn / 2;
+  const stepAngle = halfTurn / 6;
+  let azimuth = defaultView.azimuth;
+  let elevation = defaultView.elevation;
+  let targetAzimuth = azimuth;
+  let targetElevation = elevation;
+  let previousFullView = defaultView;
   let detail = 0;
   let targetDetail = 0;
   let start = null;
@@ -154,12 +166,13 @@ export function mountModel(container, onLost, motion) {
   let previousTime = 0;
   let captured = null;
   let lastX = 0;
+  let lastY = 0;
   const mix = (from, to, step) => from + (to - from) * step;
   const smoothing = (time, duration) => 1 - Math.exp(-time / duration);
   const easing = (value) => 1 - (1 - value) ** 3;
   let enterOffset = .36;
   let turnDuration = 85;
-  const spinThreshold = .0025;
+  const settlingThreshold = .0025;
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -170,39 +183,61 @@ export function mountModel(container, onLost, motion) {
     const moving = !motion.matches;
     const elapsed = previousTime ? Math.min(time - previousTime, 48) : 16;
     previousTime = time;
-    angle = mix(angle, targetAngle, moving ? smoothing(elapsed, turnDuration) : 1);
-    pitch = mix(pitch, targetPitch, moving ? smoothing(elapsed, 140) : 1);
+    azimuth = mix(azimuth, targetAzimuth, moving ? smoothing(elapsed, turnDuration) : 1);
+    elevation = mix(elevation, targetElevation, moving ? smoothing(elapsed, turnDuration) : 1);
     detail = mix(detail, targetDetail, moving ? smoothing(elapsed, 145) : 1);
     if (start === null) start = time;
     const elapsedTransition = time - start;
     const entry = moving ? easing(Math.min(elapsedTransition / 720, 1)) : 1;
 
     if (current) {
-      current.rotation.y = angle + (1 - entry) * .65;
-      current.position.x = (1 - entry) * enterOffset;
-      current.position.z = -(1 - entry) * 1.85;
-      current.visible = !outgoing || entry > .25;
+      current.root.rotation.y = (1 - entry) * .65;
+      current.root.position.x = (1 - entry) * enterOffset;
+      current.root.position.z = -(1 - entry) * 1.85;
+      current.root.visible = !outgoing || entry > .25;
+      current.body.visible = detail < .52;
     }
     if (outgoing) {
       const exit = moving ? easing(Math.min(elapsedTransition / 340, 1)) : 1;
-      outgoing.position.x = -exit * 2.75;
-      outgoing.position.z = -exit * 1.5;
-      outgoing.rotation.y = angle - exit * .52;
+      outgoing.root.position.x = -exit * 2.75;
+      outgoing.root.position.z = -exit * 1.5;
+      outgoing.root.rotation.y = -exit * .52;
       if (exit >= 1) {
-        scene.remove(outgoing);
+        scene.remove(outgoing.root);
         outgoing = null;
       }
     }
 
-    camera.position.set(.20 * detail, 1.22 + (pitch - .22) * 4.5 + detail * 2.2, 6.8);
-    camera.lookAt(0, .03 + .9 * detail, 0);
-    camera.zoom = 1 + detail * 1.42;
+    // Use a tangent as the camera's up vector so both poles remain stable.
+    const horizontal = Math.cos(elevation);
+    const vertical = Math.sin(elevation);
+    const leftRight = Math.sin(azimuth);
+    const forwardBack = Math.cos(azimuth);
+    const focusY = mix(.03, current?.handleY ?? 1, detail);
+    const focusX = (current?.root.position.x ?? 0) * detail;
+    const focusZ = (current?.root.position.z ?? 0) * detail;
+    const radius = 6.9;
+    camera.up.set(-leftRight * vertical, horizontal, -forwardBack * vertical);
+    camera.position.set(
+      focusX + radius * horizontal * leftRight,
+      focusY + radius * vertical,
+      focusZ + radius * horizontal * forwardBack,
+    );
+    camera.lookAt(focusX, focusY, focusZ);
+    camera.zoom = 1 + detail * 1.95;
     camera.updateProjectionMatrix();
+
+    const stand = THREE.MathUtils.smoothstep(elevation, .035, .18) *
+      (1 - THREE.MathUtils.smoothstep(detail, .04, .48));
+    plinth.visible = stand > .01;
+    plinth.scale.y = Math.max(stand, .01);
+    plinth.position.y = -1.6 * (1 - stand);
+    container.toggleAttribute("data-no-plinth", !plinth.visible);
     renderer.render(scene, camera);
 
-    if (entry < 1 || Math.abs(angle - targetAngle) > spinThreshold ||
-        Math.abs(pitch - targetPitch) > spinThreshold ||
-        Math.abs(detail - targetDetail) > spinThreshold) schedule();
+    if (entry < 1 || Math.abs(azimuth - targetAzimuth) > settlingThreshold ||
+        Math.abs(elevation - targetElevation) > settlingThreshold ||
+        Math.abs(detail - targetDetail) > settlingThreshold) schedule();
     else previousTime = 0;
   }
 
@@ -224,46 +259,50 @@ export function mountModel(container, onLost, motion) {
     const next = models.get(model) ?? buildCylinder(model);
     if (next === current) return;
     models.set(model, next);
-    if (outgoing) scene.remove(outgoing);
+    if (outgoing) scene.remove(outgoing.root);
     outgoing = current;
     enterOffset = outgoing ? 1.9 : .36;
     current = next;
-    scene.add(current);
+    scene.add(current.root);
     band.color.setHex(model === "p45" ? 0xffbb7b : 0x86cde5);
     start = null;
     schedule();
   }
 
   function release(event) {
-    if (event.pointerId === captured) {
-      captured = null;
-      if (!targetDetail) targetPitch = .22;
-      schedule();
-    }
+    if (event.pointerId === captured) captured = null;
+  }
+
+  function aim(yaw, tilt) {
+    targetAzimuth = yaw;
+    targetElevation = THREE.MathUtils.clamp(tilt, -pole, pole);
+    schedule();
+  }
+
+  function nearestAzimuth(yaw) {
+    const delta = yaw - azimuth;
+    return azimuth + Math.atan2(Math.sin(delta), Math.cos(delta));
   }
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || captured !== null) return;
     captured = event.pointerId;
     lastX = event.clientX;
-    targetAngle = angle;
-    turnDuration = 70;
+    lastY = event.clientY;
+    targetAzimuth = azimuth;
+    targetElevation = elevation;
+    turnDuration = 50;
     canvas.setPointerCapture(captured);
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (event.pointerId === captured) {
-      targetAngle += (event.clientX - lastX) * .014;
-      lastX = event.clientX;
-      schedule();
-    } else if (event.pointerType === "mouse" && !motion.matches && !targetDetail) {
-      const bounds = canvas.getBoundingClientRect();
-      targetPitch = .22 + ((event.clientY - bounds.top) / bounds.height - .5) * .11;
-      schedule();
-    }
-  });
-  canvas.addEventListener("pointerleave", () => {
-    targetPitch = .22;
-    schedule();
+    if (event.pointerId !== captured) return;
+    const dragScale = Math.PI / Math.max(160, canvas.clientHeight);
+    aim(
+      targetAzimuth - (event.clientX - lastX) * dragScale,
+      targetElevation + (event.clientY - lastY) * dragScale,
+    );
+    lastX = event.clientX;
+    lastY = event.clientY;
   });
   canvas.addEventListener("lostpointercapture", release);
   canvas.addEventListener("pointercancel", release);
@@ -285,23 +324,33 @@ export function mountModel(container, onLost, motion) {
   resize();
   return {
     select,
-    turn(direction) {
+    orbit(horizontal, vertical) {
       if (contextLost) return;
-      turnDuration = 95;
-      targetAngle += direction * Math.PI / 6;
-      schedule();
+      turnDuration = 90;
+      aim(targetAzimuth + horizontal * stepAngle, targetElevation + vertical * stepAngle);
+    },
+    view(side) {
+      if (contextLost) return;
+      turnDuration = 135;
+      if (side === "front") aim(nearestAzimuth(0), 0);
+      else aim(targetAzimuth, side === "top" ? pole : -pole);
     },
     spin() {
       if (contextLost) return;
       turnDuration = 225;
-      targetAngle += Math.PI * 2;
-      schedule();
+      aim(targetAzimuth + halfTurn * 2, targetElevation);
     },
     inspect(enabled) {
-      if (contextLost) return;
+      if (contextLost || Boolean(targetDetail) === enabled) return;
+      const fromFullView = { azimuth: targetAzimuth, elevation: targetElevation };
+      turnDuration = 140;
       targetDetail = Number(enabled);
-      if (enabled) targetPitch = .22;
-      schedule();
+      if (enabled) {
+        previousFullView = fromFullView;
+        aim(targetAzimuth, handleViewElevation);
+      } else {
+        aim(nearestAzimuth(previousFullView.azimuth), previousFullView.elevation);
+      }
     },
   };
 }

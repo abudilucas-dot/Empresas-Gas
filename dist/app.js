@@ -1,7 +1,7 @@
 const viewer = document.querySelector("[data-viewer]");
 const canvas = viewer.querySelector(".viewer-canvas");
 const activate = viewer.querySelector(".viewer-activate");
-const controls = viewer.querySelector(".viewer-controls");
+const navigation = viewer.querySelector(".viewer-navigation");
 const detail = viewer.querySelector(".viewer-detail");
 const hint = viewer.querySelector(".viewer-hint");
 const spin = viewer.querySelector(".viewer-spin");
@@ -38,7 +38,9 @@ function selectModel(key) {
 function usePoster() {
   rendered = undefined;
   viewer.removeAttribute("data-ready");
-  controls.hidden = true;
+  navigation.hidden = true;
+  detail.hidden = true;
+  canvas.removeAttribute("tabindex");
   hint.hidden = true;
   spin.hidden = true;
   activate.hidden = false;
@@ -55,15 +57,16 @@ async function enableModel() {
     const { mountModel } = await import("./model.js");
     rendered = mountModel(canvas, usePoster, motion);
     rendered.select(current);
+    const activatedWithFocus = focusControls && document.activeElement === activate;
     viewer.setAttribute("data-ready", "");
     activate.hidden = true;
-    controls.hidden = false;
+    navigation.hidden = false;
+    detail.hidden = false;
+    canvas.tabIndex = 0;
     hint.hidden = false;
     spin.hidden = motion.matches;
-    if (focusControls && document.activeElement === activate) {
-      controls.querySelector("button").focus({ preventScroll: true });
-    }
-    status.textContent = "Modelo 3D pronto. Arraste para girar ou use os botões.";
+    if (activatedWithFocus) canvas.focus({ preventScroll: true });
+    status.textContent = "Modelo 3D pronto. Arraste em qualquer direção ou use as setas.";
   } catch {
     usePoster();
   } finally {
@@ -79,15 +82,31 @@ options.forEach((button) => button.addEventListener("click", () => {
   selectModel(button.dataset.model);
   void enableModel();
 }));
-controls.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-turn]");
-  if (button) rendered?.turn(Number(button.dataset.turn));
+const directions = { left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] };
+const arrowKeys = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+const viewNames = { front: "Vista de frente", top: "Vista por cima", bottom: "Vista por baixo" };
+
+navigation.addEventListener("click", (event) => {
+  const option = event.target.closest("button");
+  if (!option || !rendered) return;
+  if (option.dataset.orbit) rendered.orbit(...directions[option.dataset.orbit]);
+  if (option.dataset.view) {
+    rendered.view(option.dataset.view);
+    status.textContent = viewNames[option.dataset.view] + ".";
+  }
+});
+canvas.addEventListener("keydown", (event) => {
+  const direction = arrowKeys[event.key];
+  if (!rendered || !direction || event.altKey || event.metaKey || event.ctrlKey) return;
+  event.preventDefault();
+  rendered.orbit(...directions[direction]);
 });
 detail.addEventListener("click", () => {
   const next = detail.getAttribute("aria-pressed") === "false";
   detail.setAttribute("aria-pressed", String(next));
   detail.textContent = next ? "Vista geral" : "Ver alça";
-  hint.textContent = next ? "Vista da alça" : "Arraste para girar";
+  hint.textContent = next ? "Alça e válvula · arraste para girar" : "Arraste em qualquer direção";
+  status.textContent = next ? "Vista da alça e da válvula." : "Vista do botijão inteiro.";
   rendered?.inspect(next);
 });
 spin.addEventListener("click", () => rendered?.spin());
