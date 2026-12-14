@@ -28,48 +28,44 @@
           <p class="hero-desc">Conheça os pontos da Gás Lar, no Jardim Rebouças, e da Madrid Gás, no Cidade Alta. Veja os produtos e como chegar a cada unidade.</p>
           <div class="hero-actions"><a class="button" href="#empresas">Escolher revenda</a><a class="text-link" href="#cotacao">Pedir cotação</a></div>
         </div>
-        <section id="catalogo" class="viewer" data-viewer data-product="p13" aria-label="Catálogo de gás e água em 3D">
+        <section id="catalogo" class="viewer" data-product="p13" aria-label="Catálogo de gás e água">
           <div class="viewer-panel">
             <div class="viewer-top">
-              <span>Gás e água em 3D</span>
-              <div class="model-switch" role="group" aria-label="Escolher produto">
-                <button type="button" aria-pressed="true" data-model="p13">P13</button>
-                <button type="button" aria-pressed="false" data-model="p45">P45</button>
-                <button type="button" aria-pressed="false" data-model="water">Galão</button>
+              <span>Catálogo de produtos</span>
+              <div class="model-switch" role="group" aria-label="Escolher produto" hidden>
+                <button type="button" aria-pressed="true" data-model="p13" aria-controls="catalogo-p13">P13</button>
+                <button type="button" aria-pressed="false" data-model="p45" aria-controls="catalogo-p45">P45</button>
+                <button type="button" aria-pressed="false" data-model="water" aria-controls="catalogo-water">Galão</button>
               </div>
             </div>
-            <div class="viewer-scene" id="viewer-scene">
-              <div class="viewer-grid" aria-hidden="true"></div>
-              <div class="viewer-orbit" aria-hidden="true"></div>
-              <img class="viewer-poster" src="assets/botijao.webp" width="700" height="700" alt="Ilustração de um botijão azul P13">
-              <div class="viewer-canvas" role="region" aria-label="Visor do produto em 3D" aria-describedby="dica-3d"></div>
-              <p class="viewer-hint" id="dica-3d" hidden>Arraste em qualquer direção</p>
-            </div>
-            <div class="viewer-caption">
-              <div><strong id="model-title">P13</strong><span id="model-detail">13 kg · Uso residencial</span></div>
-              <button class="viewer-activate" type="button" aria-controls="viewer-scene">Ativar 3D</button>
-              <button type="button" class="viewer-detail" aria-pressed="false" hidden>Ver alça</button>
-            </div>
-            <div class="viewer-navigation" hidden>
-              <div class="viewer-controls" role="group" aria-label="Girar o modelo">
-                <button type="button" data-orbit="left" aria-label="Girar para a esquerda">←</button>
-                <button type="button" data-orbit="right" aria-label="Girar para a direita">→</button>
-                <button type="button" data-orbit="up" aria-label="Girar para cima">↑</button>
-                <button type="button" data-orbit="down" aria-label="Girar para baixo">↓</button>
+            <div class="viewer-product" id="catalogo-p13" data-catalog-product="p13">
+              <div class="viewer-scene" id="visor-p13">
+                <img class="viewer-poster" src="https://media.sketchfab.com/models/335e6fd918174300a58b275659de7f5a/thumbnails/3cb5bce62c79435bae53cf0fc9b83a4c/720x405.jpeg" width="720" height="405" alt="Prévia do modelo 3D de botijão P13 de fagnercorrea">
+                <button type="button" class="button viewer-activate" aria-controls="visor-p13" hidden>Girar em 3D</button>
               </div>
-              <div class="viewer-presets" role="group" aria-label="Vistas do modelo">
-                <button type="button" data-view="front">Frente</button>
-                <button type="button" data-view="top">Topo</button>
-                <button type="button" data-view="bottom">Por baixo</button>
+              <div class="viewer-caption">
+                <div><strong>P13</strong><span>13 kg · Uso residencial</span></div>
+                <a class="viewer-reference" href="https://sketchfab.com/3d-models/botijao-de-gas-glp-p13lpg-cooking-gas-cylinder-335e6fd918174300a58b275659de7f5a" target="_blank" rel="noopener">Abrir no Sketchfab</a>
+              </div>
+              <p class="viewer-credit">Modelo 3D de <a href="https://sketchfab.com/fagnercorrea" target="_blank" rel="noopener">fagnercorrea</a></p>
+            </div>
+            <div class="viewer-product" id="catalogo-p45" data-catalog-product="p45" hidden>
+              <div class="viewer-scene viewer-information">
+                <h2>Botijão P45</h2>
+                <p>45 kg de GLP para comércios e operações de maior consumo.</p>
+                <a class="button" href="#cotacao">Consultar cotação</a>
+              </div>
+            </div>
+            <div class="viewer-product" id="catalogo-water" data-catalog-product="water" hidden>
+              <div class="viewer-scene">
+                <img class="viewer-poster viewer-stock" src="assets/estoque.webp" width="480" height="848" alt="Galões de água mineral no estoque da Gás Lar" loading="lazy">
+              </div>
+              <div class="viewer-caption">
+                <div><strong>Galão</strong><span>Água mineral</span></div>
+                <button class="button viewer-stock-video" type="button" data-open-stock>Ver vídeo do estoque</button>
               </div>
             </div>
           </div>
-          <div class="viewer-bottom">
-            <span class="viewer-note">Modelos ilustrativos</span>
-            <a class="viewer-reference" href="https://sketchfab.com/3d-models/botijao-de-gas-glp-p13lpg-cooking-gas-cylinder-335e6fd918174300a58b275659de7f5a" target="_blank" rel="noopener" data-open-sketchfab>Ver P13 no Sketchfab</a>
-            <button type="button" class="viewer-spin" hidden>Giro completo</button>
-          </div>
-          <p role="status" class="visually-hidden" id="viewer-status"></p>
         </section>
       </div>
     </section>
@@ -107,24 +103,24 @@
             <details open>
               <summary><b>P13</b> Gás para casa</summary>
               <p>O botijão de 13 kg é o modelo comum para cozinhas residenciais. Consulte a entrega na Gás Lar ou na Madrid Gás.</p>
-              <a class="text-link service-model" href="https://sketchfab.com/3d-models/botijao-de-gas-glp-p13lpg-cooking-gas-cylinder-335e6fd918174300a58b275659de7f5a" target="_blank" rel="noopener" data-open-sketchfab>Explorar P13 em 3D</a>
+              <a class="text-link service-model" href="#catalogo" data-show-model="p13">Explorar P13 em 3D</a>
             </details>
             <details>
               <summary><b>P45</b> Gás para maior consumo</summary>
               <p>Botijão de 45 kg para operações com consumo maior, como comércios e cozinhas profissionais. Consulte disponibilidade com a revenda.</p>
-              <a class="text-link service-model" href="#catalogo" data-show-model="p45">Explorar P45 em 3D</a>
+              <a class="text-link service-model" href="#catalogo" data-show-model="p45">Ver botijão P45</a>
             </details>
             <details>
               <summary><b>Água</b> Água mineral</summary>
               <p>As duas empresas também trabalham com água mineral. Fale com a revenda para consultar marcas, volumes e entrega.</p>
-              <a class="text-link service-model" href="#catalogo" data-show-model="water">Explorar galão em 3D</a>
+              <a class="text-link service-model" href="#catalogo" data-show-model="water">Ver galões do estoque</a>
             </details>
           </div>
         </div>
         <figure class="stock" data-reveal>
           <div class="stock-media">
             <img src="assets/estoque.webp" alt="Galões de água mineral organizados em prateleiras na Gás Lar" width="480" height="848" loading="lazy">
-            <button class="play" type="button" aria-label="Assistir ao vídeo do estoque da Gás Lar"><span aria-hidden="true">▶</span></button>
+            <button class="play" type="button" data-open-stock aria-label="Assistir ao vídeo do estoque da Gás Lar"><span aria-hidden="true">▶</span></button>
           </div>
           <figcaption>Estoque de água mineral da Gás Lar</figcaption>
         </figure>
@@ -237,11 +233,6 @@
   <dialog class="video-dialog" aria-labelledby="video-title">
     <div class="video-head"><h2 id="video-title">Estoque da Gás Lar</h2><form method="dialog"><button type="submit">Fechar</button></form></div>
     <video controls playsinline poster="assets/estoque.webp" preload="none"></video>
-  </dialog>
-  <dialog class="sketchfab-dialog" aria-labelledby="sketchfab-title">
-    <div class="video-head"><h2 id="sketchfab-title">Botijão P13 em 3D</h2><form method="dialog"><button type="submit">Fechar</button></form></div>
-    <div class="sketchfab-stage"></div>
-    <p class="sketchfab-credit"><a href="https://sketchfab.com/3d-models/botijao-de-gas-glp-p13lpg-cooking-gas-cylinder-335e6fd918174300a58b275659de7f5a" target="_blank" rel="noopener">Abrir modelo no Sketchfab</a> · Modelo de <a href="https://sketchfab.com/fagnercorrea" target="_blank" rel="noopener">fagnercorrea</a></p>
   </dialog>
 </body>
 </html>
