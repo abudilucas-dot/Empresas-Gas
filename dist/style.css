@@ -434,3 +434,80 @@ footer p{color:#bdced9;font-size:.84rem}
   .hero-inner { padding-top: 1.85rem; }
   .hero h1 { font-size: clamp(3.04rem, 12vw, 4rem); }
 }
+
+.viewer[data-product="water"] {
+  --stage-accent: #93e8ed;
+  --stage-glow: #14596c;
+}
+.viewer[data-product="water"] .viewer-poster { object-fit: cover; }
+.viewer-bottom { flex-wrap: wrap; }
+.viewer-reference {
+  color: var(--stage-accent);
+  font-size: .79rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+.sketchfab-dialog {
+  width: min(94vw, 56rem);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #83a2ad;
+  color: var(--white);
+  background: #102635;
+}
+.sketchfab-dialog::backdrop { background: #071019da; }
+.sketchfab-stage { background: #0b1926; }
+.sketchfab-stage iframe {
+  display: block;
+  width: 100%;
+  height: min(62dvh, 32rem);
+  border: 0;
+}
+.sketchfab-credit { padding: .7rem 1rem; color: #d7e6eb; font-size: .86rem; }
+.sketchfab-credit a { color: var(--lime); text-decoration: underline; }
+
+.quote-section {
+  background: #122737;
+  color: var(--white);
+}
+.quote-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 6vw, 5.5rem);
+}
+.quote-intro .eyebrow { color: var(--lime); }
+.quote-intro > p:not(.eyebrow) { max-width: 28rem; margin-bottom: .85rem; color: #ccdde4; }
+.quote-panel {
+  padding: clamp(1.05rem, 3.2vw, 2.1rem);
+  border: 1px solid #7394a7;
+  border-top: 3px solid var(--lime);
+  background: #0b1f2f;
+}
+.quote-form, .quote-result, .quote-field { display: grid; gap: .45rem; }
+.quote-form { gap: .95rem; }
+.quote-field label, .quote-result label { font-weight: 800; line-height: 1.35; }
+.quote-field input, .quote-result textarea {
+  width: 100%;
+  padding: .62rem .75rem;
+  border: 1px solid #7898a8;
+  border-radius: .22rem;
+  background: #f4f7f5;
+  color: var(--ink);
+  font: inherit;
+}
+.quote-field input { min-height: 3rem; }
+.quote-field input::placeholder { color: #4a5f6d; }
+.quote-result textarea { min-height: 8rem; resize: vertical; }
+.quote-result {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #526d7d;
+}
+.quote-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.05rem; }
+.quote-actions .text-link { color: var(--lime); font-size: .88rem; }
+.quote-feedback { color: #c8dbe4; font-size: .87rem; }
+@media (max-width: 43rem) {
+  .quote-layout { grid-template-columns: 1fr; }
+}

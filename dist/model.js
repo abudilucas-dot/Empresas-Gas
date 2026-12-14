@@ -118,6 +118,45 @@ function buildCylinder(model) {
   return { root: product, body, handleY: product.position.y + (neck + .25) * size };
 }
 
+function buildWaterJug() {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const plastic = new THREE.MeshPhysicalMaterial({
+    color: 0x2377bb, roughness: .23, metalness: .04, clearcoat: .88,
+    transparent: true, opacity: .64, depthWrite: false,
+  });
+  const water = new THREE.MeshPhysicalMaterial({
+    color: 0x1767a1, roughness: .2, clearcoat: .75,
+  });
+  const cap = finish(0x123e71, .38, .12);
+  const rim = finish(0x297db6, .25, .09);
+  const outline = [
+    [0, .04], [.59, .04], [.716, .07], [.786, .12], [.813, .21],
+    [.829, .255], [.83, .31], [.813, .35], [.82, .65], [.843, .7],
+    [.843, .765], [.824, .815], [.831, 1.17], [.851, 1.22],
+    [.851, 1.289], [.83, 1.329], [.825, 1.63], [.847, 1.681],
+    [.846, 1.738], [.821, 1.782], [.797, 1.91], [.745, 2.018],
+    [.681, 2.108], [.593, 2.18], [.483, 2.234], [.37, 2.283],
+    [.286, 2.328], [.251, 2.372], [.245, 2.512], [0, 2.512],
+  ];
+  lathe(body, [
+    [0, .10], [.59, .10], [.735, .145], [.786, .22], [.798, .37],
+    [.81, 1.63], [.802, 1.76], [.78, 1.845], [.72, 1.91], [0, 1.91],
+  ], water);
+  lathe(body, outline, plastic);
+  ring(body, .791, .018, .205, rim);
+  ring(body, .25, .023, 2.43, rim);
+  lathe(body, [[0, 2.508], [.26, 2.508], [.27, 2.541], [.27, 2.65], [.25, 2.681], [0, 2.681]], cap);
+  const rib = new THREE.CapsuleGeometry(.014, .075, 3, 6);
+  for (let i = 0; i < 32; i++) {
+    const around = i * Math.PI / 16;
+    mesh(body, rib, cap, Math.cos(around) * .268, 2.60, Math.sin(around) * .268);
+  }
+  root.position.y = -1.52;
+  return { root, body };
+}
+
 export function mountModel(container, onLost, motion) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -256,7 +295,7 @@ export function mountModel(container, onLost, motion) {
   }
 
   function select(model) {
-    const next = models.get(model) ?? buildCylinder(model);
+    const next = models.get(model) ?? (model === "water" ? buildWaterJug() : buildCylinder(model));
     if (next === current) return;
     models.set(model, next);
     if (outgoing) scene.remove(outgoing.root);
@@ -264,7 +303,7 @@ export function mountModel(container, onLost, motion) {
     enterOffset = outgoing ? 1.9 : .36;
     current = next;
     scene.add(current.root);
-    band.color.setHex(model === "p45" ? 0xffbb7b : 0x86cde5);
+    band.color.setHex(model === "p45" ? 0xffbb7b : model === "water" ? 0x65e5e9 : 0x86cde5);
     start = null;
     schedule();
   }

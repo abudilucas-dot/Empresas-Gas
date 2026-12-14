@@ -14,6 +14,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const models = {
   p13: { title: "P13", detail: "13 kg · Uso residencial", poster: "assets/botijao.webp" },
   p45: { title: "P45", detail: "45 kg · Maior consumo", poster: "assets/botijao-p45.webp" },
+  water: { title: "Galão", detail: "Água mineral", poster: "assets/estoque.webp", alt: "Galões de água mineral no estoque da Gás Lar" },
 };
 let current = "p13";
 let rendered;
@@ -26,11 +27,13 @@ function selectModel(key) {
   const model = models[key];
   const poster = viewer.querySelector(".viewer-poster");
   poster.src = model.poster;
-  poster.alt = `Ilustração de um botijão ${model.title}`;
+  poster.alt = model.alt ?? `Ilustração de um botijão ${model.title}`;
   viewer.dataset.product = key;
   heading.textContent = model.title;
   description.textContent = model.detail;
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
+  if (key === "water") setDetail(false);
+  detail.hidden = !rendered || key === "water";
   rendered?.select(key);
   status.textContent = `${model.title} selecionado. ${model.detail}.`;
 }
@@ -61,7 +64,7 @@ async function enableModel() {
     viewer.setAttribute("data-ready", "");
     activate.hidden = true;
     navigation.hidden = false;
-    detail.hidden = false;
+    detail.hidden = current === "water";
     canvas.tabIndex = 0;
     hint.hidden = false;
     spin.hidden = motion.matches;
@@ -101,14 +104,15 @@ canvas.addEventListener("keydown", (event) => {
   event.preventDefault();
   rendered.orbit(...directions[direction]);
 });
-detail.addEventListener("click", () => {
-  const next = detail.getAttribute("aria-pressed") === "false";
+function setDetail(next) {
+  if ((detail.getAttribute("aria-pressed") === "true") === next) return;
   detail.setAttribute("aria-pressed", String(next));
   detail.textContent = next ? "Vista geral" : "Ver alça";
   hint.textContent = next ? "Alça e válvula · arraste para girar" : "Arraste em qualquer direção";
   status.textContent = next ? "Vista da alça e da válvula." : "Vista do botijão inteiro.";
   rendered?.inspect(next);
-});
+}
+detail.addEventListener("click", () => setDetail(detail.getAttribute("aria-pressed") === "false"));
 spin.addEventListener("click", () => rendered?.spin());
 motion.addEventListener("change", () => {
   spin.hidden = !rendered || motion.matches;
@@ -224,3 +228,70 @@ if ("IntersectionObserver" in window) {
   }, { rootMargin: "-28% 0px -55%" });
   document.querySelectorAll("main > section[id]").forEach((section) => navObserver.observe(section));
 }
+
+const sketchfabDialog = document.querySelector(".sketchfab-dialog");
+const sketchfabStage = sketchfabDialog.querySelector(".sketchfab-stage");
+let sketchfabTrigger;
+document.querySelectorAll("[data-open-sketchfab]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (!sketchfabDialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    sketchfabTrigger = link;
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://sketchfab.com/models/335e6fd918174300a58b275659de7f5a/embed";
+    iframe.title = "Modelo interativo do botijão P13 por fagnercorrea";
+    iframe.allow = "fullscreen";
+    iframe.allowFullscreen = true;
+    sketchfabStage.replaceChildren(iframe);
+    sketchfabDialog.showModal();
+  });
+});
+sketchfabDialog.addEventListener("close", () => {
+  sketchfabStage.replaceChildren();
+  sketchfabTrigger?.focus({ preventScroll: true });
+});
+
+const quote = document.querySelector("#form-cotacao");
+const quoteResult = document.querySelector(".quote-result");
+const quoteSummary = document.querySelector("#cotacao-resumo");
+const quoteFeedback = document.querySelector(".quote-feedback");
+const quoteLabels = [
+  ["valor", "Valor pago"],
+  ["fornecedor", "Fornecedor anterior"],
+  ["quantidade", "Consumo semanal"],
+];
+quote.addEventListener("input", (event) => {
+  event.target.setCustomValidity?.("");
+  quoteResult.hidden = true;
+  quoteFeedback.textContent = "";
+});
+quote.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const values = new FormData(quote);
+  const lines = [];
+  for (const [key, label] of quoteLabels) {
+    const answer = String(values.get(key) ?? "").trim();
+    if (!answer) {
+      const field = quote.elements.namedItem(key);
+      field.setCustomValidity("Preencha este campo para preparar o resumo.");
+      field.reportValidity();
+      return;
+    }
+    lines.push(`${label}: ${answer}`);
+  }
+  quoteSummary.value = ["Olá! Gostaria de uma cotação de gás para minha empresa.", "", ...lines].join("\n");
+  quoteResult.hidden = false;
+  quoteFeedback.textContent = "Resumo pronto para copiar e compartilhar.";
+  quoteSummary.focus();
+});
+document.querySelector("[data-copy-quote]").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(quoteSummary.value);
+    quoteFeedback.textContent = "Respostas copiadas.";
+  } catch {
+    quoteSummary.focus();
+    quoteSummary.select();
+    quoteFeedback.textContent = "Texto selecionado. Use a opção de copiar do seu dispositivo.";
+  }
+});
+quote.hidden = false;
