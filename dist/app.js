@@ -3,40 +3,131 @@ const switcher = viewer.querySelector(".model-switch");
 const options = Array.from(switcher.querySelectorAll("[data-model]"));
 const panels = Array.from(viewer.querySelectorAll("[data-catalog-product]"));
 const p13Stage = viewer.querySelector("#visor-p13");
-const activate = viewer.querySelector(".viewer-activate");
+const angles = viewer.querySelector(".viewer-angles");
+const instruction = p13Stage.querySelector(".viewer-instruction");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const p13ModelId = "335e6fd918174300a58b275659de7f5a";
+let startedP13 = false;
 
 function selectModel(key) {
   if (viewer.dataset.product === key) return;
   viewer.dataset.product = key;
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
   panels.forEach((panel) => { panel.hidden = panel.dataset.catalogProduct !== key; });
-  p13Stage.querySelector("iframe")?.remove();
-  activate.hidden = false;
 }
 
-function openP13() {
-  if (p13Stage.querySelector("iframe")) return;
+function loadSketchfabApi() {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js";
+    script.integrity = "sha384-9zoKPFaCdLZWOanLWfvsW1wp8ElBsVLSumafwhJrv3OzVRd41q3iDZmXhWiinYP5";
+    script.crossOrigin = "anonymous";
+    const timeout = window.setTimeout(() => {
+      script.remove();
+      reject();
+    }, 6000);
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (typeof window.Sketchfab === "function") resolve(window.Sketchfab);
+      else reject();
+    };
+    script.onerror = () => {
+      clearTimeout(timeout);
+      reject();
+    };
+    document.head.append(script);
+  });
+}
+
+function configureP13Angles(api, camera) {
+  const [x, y, z] = camera.position.map((coordinate, index) => coordinate - camera.target[index]);
+  const radius = Math.hypot(x, y, z);
+  if (!Number.isFinite(radius) || radius === 0) return;
+
+  // A slight offset keeps the view stable when looking almost straight down or up.
+  const heading = Math.atan2(y, x);
+  const pole = (direction) => [
+    camera.target[0] + .045 * radius * Math.cos(heading),
+    camera.target[1] + .045 * radius * Math.sin(heading),
+    camera.target[2] + direction * radius,
+  ];
+  const positions = { initial: camera.position, top: pole(1), bottom: pole(-1) };
+  angles.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-camera]");
+    if (button) api.setCameraLookAt(positions[button.dataset.camera], camera.target, motion.matches ? 0 : .55);
+  });
+  angles.hidden = false;
+}
+
+async function openP13() {
+  if (startedP13) return;
+  startedP13 = true;
   const iframe = document.createElement("iframe");
-  iframe.src = "https://sketchfab.com/models/335e6fd918174300a58b275659de7f5a/embed?autostart=1";
   iframe.title = "Modelo interativo do botijão P13 por fagnercorrea";
   iframe.allow = "autoplay; fullscreen";
   iframe.allowFullscreen = true;
-  const shouldFocus = document.activeElement === activate;
+  iframe.tabIndex = -1;
   p13Stage.append(iframe);
-  activate.hidden = true;
-  if (shouldFocus) iframe.focus({ preventScroll: true });
+
+  const settings = { autostart: 1, transparent: 1, ui_infos: 0, ui_hint: 0, ui_inspector: 0 };
+  const showViewer = () => {
+    iframe.removeAttribute("tabindex");
+    p13Stage.setAttribute("data-viewer-visible", "");
+  };
+  const openEmbed = () => {
+    iframe.addEventListener("load", showViewer, { once: true });
+    iframe.src = `https://sketchfab.com/models/${p13ModelId}/embed?autostart=1`;
+  };
+
+  try {
+    const Sketchfab = await loadSketchfabApi();
+    const client = new Sketchfab("1.12.1", iframe);
+    const revealTimeout = window.setTimeout(showViewer, 9000);
+    client.init(p13ModelId, {
+      ...settings,
+      success(api) {
+        api.addEventListener("viewerready", () => {
+          clearTimeout(revealTimeout);
+          showViewer();
+          p13Stage.querySelector(".viewer-poster").hidden = true;
+          instruction.hidden = false;
+          api.getCameraLookAt((error, camera) => {
+            if (!error && camera) configureP13Angles(api, camera);
+          });
+        });
+        api.start();
+      },
+      error() {
+        clearTimeout(revealTimeout);
+        openEmbed();
+      },
+    });
+  } catch {
+    openEmbed();
+  }
 }
 
-activate.addEventListener("click", openP13);
-activate.hidden = false;
-options.forEach((button) => button.addEventListener("click", () => selectModel(button.dataset.model)));
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    void openP13();
+  }, { threshold: .1 });
+  observer.observe(p13Stage);
+} else {
+  void openP13();
+}
+
+options.forEach((button) => button.addEventListener("click", () => {
+  selectModel(button.dataset.model);
+  if (button.dataset.model === "p13") void openP13();
+}));
 switcher.hidden = false;
 document.querySelectorAll("[data-show-model]").forEach((link) => {
   link.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
     selectModel(link.dataset.showModel);
-    if (link.dataset.showModel === "p13") openP13();
+    if (link.dataset.showModel === "p13") void openP13();
   });
 });
 
