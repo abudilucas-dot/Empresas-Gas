@@ -186,6 +186,7 @@ img,video,canvas{display:block;max-width:100%}
   font-weight: 800;
 }
 .viewer-activate { padding: .4rem .68rem; color: var(--lime); border-color: #b4cb7b; font-size: .81rem; }
+.viewer-activate, .viewer-detail { min-width: 7.25rem; }
 .viewer-navigation {
   display: flex;
   justify-content: space-between;
