@@ -28,60 +28,47 @@
           <p class="hero-desc">Conheça os pontos da Gás Lar, no Jardim Rebouças, e da Madrid Gás, no Cidade Alta. Veja os produtos e como chegar a cada unidade.</p>
           <div class="hero-actions"><a class="button" href="#empresas">Escolher revenda</a><a class="text-link" href="#cotacao">Pedir cotação</a></div>
         </div>
-        <section id="catalogo" class="viewer" data-product="p13" aria-label="Catálogo de gás e água">
+        <section id="catalogo" class="viewer" data-viewer data-product="p13" aria-label="Catálogo de gás e água em 3D">
           <div class="viewer-panel">
             <div class="viewer-top">
-              <span>Catálogo de produtos</span>
-              <div class="model-switch" role="group" aria-label="Escolher produto" hidden>
-                <button type="button" aria-pressed="true" data-model="p13" aria-controls="catalogo-p13">P13</button>
-                <button type="button" aria-pressed="false" data-model="p45" aria-controls="catalogo-p45">P45</button>
-                <button type="button" aria-pressed="false" data-model="water" aria-controls="catalogo-water">Galão</button>
+              <span>Gás e água em 3D</span>
+              <div class="model-switch" role="group" aria-label="Escolher produto">
+                <button type="button" aria-pressed="true" data-model="p13">P13</button>
+                <button type="button" aria-pressed="false" data-model="p45">P45</button>
+                <button type="button" aria-pressed="false" data-model="water">Galão</button>
               </div>
             </div>
-            <div class="viewer-product" id="catalogo-p13" data-catalog-product="p13">
-              <div class="viewer-scene" id="visor-p13">
-                <img
-                  class="viewer-poster"
-                  src="https://media.sketchfab.com/models/335e6fd918174300a58b275659de7f5a/thumbnails/3cb5bce62c79435bae53cf0fc9b83a4c/1024x576.jpeg"
-                  srcset="https://media.sketchfab.com/models/335e6fd918174300a58b275659de7f5a/thumbnails/3cb5bce62c79435bae53cf0fc9b83a4c/720x405.jpeg 720w,
-                    https://media.sketchfab.com/models/335e6fd918174300a58b275659de7f5a/thumbnails/3cb5bce62c79435bae53cf0fc9b83a4c/1024x576.jpeg 1024w,
-                    https://media.sketchfab.com/models/335e6fd918174300a58b275659de7f5a/thumbnails/3cb5bce62c79435bae53cf0fc9b83a4c/1920x1080.jpeg 1920w"
-                  sizes="(max-width: 43rem) calc(100vw - 2rem), (max-width: 54rem) 45vw, (max-width: 79rem) 42vw, 34rem"
-                  width="1024"
-                  height="576"
-                  decoding="async"
-                  alt="Prévia do modelo 3D de botijão P13 de fagnercorrea"
-                >
-                <p class="viewer-instruction" hidden>Arraste para girar</p>
-              </div>
-              <div class="viewer-caption">
-                <div><strong>P13</strong><span>13 kg · Uso residencial</span></div>
-                <a class="viewer-reference" href="https://sketchfab.com/3d-models/botijao-de-gas-glp-p13lpg-cooking-gas-cylinder-335e6fd918174300a58b275659de7f5a" target="_blank" rel="noopener">Abrir no Sketchfab</a>
-              </div>
-              <div class="viewer-angles" role="group" aria-label="Vistas do botijão P13" hidden>
-                <button type="button" data-camera="initial">Vista inicial</button>
-                <button type="button" data-camera="top">Topo</button>
-                <button type="button" data-camera="bottom">Por baixo</button>
-              </div>
-              <p class="viewer-credit">Modelo 3D de <a href="https://sketchfab.com/fagnercorrea" target="_blank" rel="noopener">fagnercorrea</a></p>
+            <div class="viewer-scene" id="viewer-scene">
+              <div class="viewer-grid" aria-hidden="true"></div>
+              <div class="viewer-orbit" aria-hidden="true"></div>
+              <img class="viewer-poster" src="assets/botijao.webp" width="700" height="700" alt="Ilustração de um botijão azul P13">
+              <div class="viewer-canvas" role="region" aria-label="Visor do produto em 3D" aria-describedby="dica-3d"></div>
+              <p class="viewer-hint" id="dica-3d" hidden>Arraste em qualquer direção</p>
             </div>
-            <div class="viewer-product" id="catalogo-p45" data-catalog-product="p45" hidden>
-              <div class="viewer-scene viewer-information">
-                <h2>Botijão P45</h2>
-                <p>45 kg de GLP para comércios e operações de maior consumo.</p>
-                <a class="button" href="#cotacao">Consultar cotação</a>
-              </div>
+            <div class="viewer-caption">
+              <div><strong id="model-title">P13</strong><span id="model-detail">13 kg · Uso residencial</span></div>
+              <button class="viewer-activate" type="button" aria-controls="viewer-scene">Ativar 3D</button>
+              <button type="button" class="viewer-detail" aria-pressed="false" hidden>Ver alça</button>
             </div>
-            <div class="viewer-product" id="catalogo-water" data-catalog-product="water" hidden>
-              <div class="viewer-scene viewer-stock-scene">
-                <img class="viewer-poster viewer-stock" src="assets/galoes-estoque.webp" width="480" height="848" alt="Galões azuis e verdes de água mineral no estoque da Gás Lar" loading="lazy" decoding="async">
+            <div class="viewer-navigation" hidden>
+              <div class="viewer-controls" role="group" aria-label="Girar o modelo">
+                <button type="button" data-orbit="left" aria-label="Girar para a esquerda">←</button>
+                <button type="button" data-orbit="right" aria-label="Girar para a direita">→</button>
+                <button type="button" data-orbit="up" aria-label="Girar para cima">↑</button>
+                <button type="button" data-orbit="down" aria-label="Girar para baixo">↓</button>
               </div>
-              <div class="viewer-caption">
-                <div><strong>Galão</strong><span>Água mineral</span></div>
-                <button class="button viewer-stock-video" type="button" data-open-stock>Ver vídeo do estoque</button>
+              <div class="viewer-presets" role="group" aria-label="Vistas do modelo">
+                <button type="button" data-view="front">Frente</button>
+                <button type="button" data-view="top">Topo</button>
+                <button type="button" data-view="bottom">Por baixo</button>
               </div>
             </div>
           </div>
+          <div class="viewer-bottom">
+            <span class="viewer-note">Modelos ilustrativos</span>
+            <button type="button" class="viewer-spin" hidden>Giro completo</button>
+          </div>
+          <p role="status" class="visually-hidden" id="viewer-status"></p>
         </section>
       </div>
     </section>
