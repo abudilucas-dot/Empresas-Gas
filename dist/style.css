@@ -1,5 +1,6 @@
 @font-face{font-family:Manrope;src:url('assets/manrope.woff2') format('woff2');font-weight:400 800;font-display:swap}
 @font-face{font-family:Barlow Condensed;src:url('assets/barlow-800.woff2') format('woff2');font-weight:800;font-display:swap}
+@property --header-height { syntax: "<length>"; inherits: false; initial-value: 5rem; }
 :root{color-scheme:light;--ink:#0b1926;--navy:#101f2d;--panel:#13293b;--paper:#f4f5ef;--body:#53616a;--line:#d6ddd5;--white:#f4f7ec;--lime:#d8fa6f;--orange:#ffba79;--heading:"Barlow Condensed","Arial Narrow",sans-serif;--sans:Manrope,system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-height, 5rem) + 1rem)}
@@ -206,6 +207,8 @@ img,video,canvas{display:block;max-width:100%}
 .viewer-spin { padding-inline: .75rem; font-size: .77rem; }
 .viewer-note { color: #c2d3de; font-size: .78rem; }
 .section{padding-block:clamp(3.1rem,7vw,6.7rem)}
+/* Lay out distant sections as they approach the viewport, including anchor targets. */
+main > .section { content-visibility: auto; contain-intrinsic-size: auto 50rem; }
 .section-intro{margin-bottom:clamp(1.65rem,3vw,2.65rem)}
 .section h2{font-size:clamp(3.3rem,7vw,6.2rem);margin:.22em 0 .19em}
 .section-intro > p:last-child:not(.eyebrow){max-width:36rem;color:var(--body)}
@@ -248,7 +251,7 @@ img,video,canvas{display:block;max-width:100%}
 .location-head{border-bottom:1px solid var(--line);padding-bottom:1rem;margin-bottom:1rem}
 .location-head small{color:#41604f;font-size:.82rem;font-weight:800;letter-spacing:.12em}
 .location-grid address{font-style:normal;color:var(--body);margin-bottom:.7rem}
-.location-phone{font-weight:800}
+.location-phone{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:800}
 .location-phone:hover{text-decoration:underline}
 .location-grid article > p{color:var(--body);margin-top:.45rem}
 .location-actions {
@@ -292,7 +295,7 @@ footer p{color:#bdced9;font-size:.84rem}
   .hero-actions{animation-delay:170ms}
   .viewer{animation:arrival .7s 110ms both}
   [data-reveal=motion]{animation:arrival .54s both}
-  @keyframes arrival{from{opacity:.35;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes arrival{from{opacity:.9;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(max-width:54rem){
   .shell{width:min(100% - 2rem,76rem)}
@@ -424,7 +427,7 @@ footer p{color:#bdced9;font-size:.84rem}
     box-shadow: 0 .65rem 1.5rem #07152024;
     transform: translateY(-3px);
   }
-  @keyframes viewer-arrival { from { opacity: .3; } to { opacity: 1; } }
+  @keyframes viewer-arrival { from { opacity: .9; } to { opacity: 1; } }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .company-card:hover, .location-grid article:hover, .stock:hover {
