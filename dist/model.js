@@ -8,10 +8,11 @@ export async function mountModel(container, onLost, motion) {
   const pending = new Map();
   const cleanup = [];
 
-  function updateState({ noPlinth, settled, revision }) {
+  function updateState({ noPlinth, settled, revision, product }) {
     if (worker && revision !== requestId) return;
     container.toggleAttribute("data-no-plinth", noPlinth);
     container.toggleAttribute("data-settled", settled);
+    if (product) container.dataset.renderedProduct = product;
   }
   function stop() {
     if (failed) return;
@@ -152,6 +153,7 @@ export async function mountModel(container, onLost, motion) {
   cleanup.push(() => document.removeEventListener("visibilitychange", visibility));
 
   return {
+    dispose: stop,
     select: (model) => call("select", model),
     orbit: (...args) => notify("orbit", ...args),
     view: (side) => notify("view", side),

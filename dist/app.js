@@ -12,14 +12,27 @@ const status = document.querySelector("#viewer-status");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const models = {
-  p13: { title: "P13", detail: "13 kg · Uso residencial", poster: "assets/botijao.webp" },
-  p45: { title: "P45", detail: "45 kg · Maior consumo", poster: "assets/botijao-p45.webp" },
-  water: { title: "Galão", detail: "Água mineral", poster: "assets/galoes-estoque.webp", alt: "Galões de água mineral no estoque da Gás Lar" },
+  p13: { title: "P13", detail: "13 kg · Uso residencial", poster: "assets/botijao.webp", alt: "Visualização do botijão P13 cinza" },
+  p45: { title: "P45", detail: "45 kg · Maior consumo", poster: "assets/botijao-p45.webp", alt: "Visualização do botijão P45 azul" },
+  water: { title: "Galão", detail: "Água mineral", poster: "assets/galao.webp", alt: "Visualização do galão de água mineral" },
 };
 let current = "p13";
 let rendered;
 let loading = false;
 let focusControls = false;
+
+function setProductLoading(busy) {
+  viewer.toggleAttribute("data-loading", busy);
+  navigation.inert = busy;
+  canvas.inert = busy;
+  spin.disabled = busy;
+  detail.hidden = busy || !rendered || current === "water";
+  if (rendered) {
+    activate.hidden = !busy;
+    activate.disabled = busy;
+    activate.textContent = "Carregando…";
+  }
+}
 
 function selectModel(key) {
   if (key === current) return;
@@ -34,12 +47,21 @@ function selectModel(key) {
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
   if (key === "water") setDetail(false);
   detail.hidden = !rendered || key === "water";
-  void rendered?.select(key).catch(usePoster);
+  if (rendered) {
+    setProductLoading(true);
+    void rendered.select(key).then(() => {
+      if (current !== key || !rendered) return;
+      setProductLoading(false);
+      status.textContent = `Modelo ${model.title} pronto. Arraste em qualquer direção.`;
+    }).catch(() => { if (current === key) usePoster(); });
+  }
   status.textContent = `${model.title} selecionado. ${model.detail}.`;
 }
 
 function usePoster() {
+  rendered?.dispose();
   rendered = undefined;
+  setProductLoading(false);
   viewer.removeAttribute("data-ready");
   canvas.replaceChildren();
   navigation.hidden = true;
@@ -56,16 +78,19 @@ function usePoster() {
 async function enableModel() {
   if (loading || rendered || activate.disabled) return;
   loading = true;
+  setProductLoading(true);
   activate.textContent = "Carregando…";
+  let ready;
   try {
     const { mountModel } = await import("./model.js");
-    const ready = await mountModel(canvas, usePoster, motion);
+    ready = await mountModel(canvas, usePoster, motion);
     let prepared;
     do {
       prepared = current;
       await ready.select(prepared);
     } while (prepared !== current);
     rendered = ready;
+    setProductLoading(false);
     const activatedWithFocus = focusControls && document.activeElement === activate;
     viewer.setAttribute("data-ready", "");
     activate.hidden = true;
@@ -77,6 +102,7 @@ async function enableModel() {
     if (activatedWithFocus) canvas.focus({ preventScroll: true });
     status.textContent = "Modelo 3D pronto. Arraste em qualquer direção ou use as setas.";
   } catch {
+    ready?.dispose();
     usePoster();
   } finally {
     loading = false;
@@ -114,8 +140,8 @@ function setDetail(next) {
   if ((detail.getAttribute("aria-pressed") === "true") === next) return;
   detail.setAttribute("aria-pressed", String(next));
   detail.textContent = next ? "Vista geral" : "Ver alça";
-  hint.textContent = next ? "Alça e válvula · arraste para girar" : "Arraste em qualquer direção";
-  status.textContent = next ? "Vista da alça e da válvula." : "Vista do botijão inteiro.";
+  hint.textContent = next ? "Alça · arraste para girar" : "Arraste em qualquer direção";
+  status.textContent = next ? "Vista da alça." : "Vista do botijão inteiro.";
   rendered?.inspect(next);
 }
 detail.addEventListener("click", () => setDetail(detail.getAttribute("aria-pressed") === "false"));

@@ -12,7 +12,7 @@ self.addEventListener("message", async ({ data }) => {
         pixelRatio: data.pixelRatio, reducedMotion: data.reducedMotion,
         onLost: () => self.postMessage({ type: "lost" }),
         onState: (state) => {
-          const key = `${state.noPlinth}:${state.settled}`;
+          const key = `${state.noPlinth}:${state.settled}:${state.product}`;
           if (key === previousState) return;
           previousState = key;
           self.postMessage({ type: "state", revision, ...state });
