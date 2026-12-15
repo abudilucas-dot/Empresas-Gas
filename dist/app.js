@@ -177,6 +177,19 @@ if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-data: reduc
 
 const dialog = document.querySelector(".video-dialog");
 const video = dialog.querySelector("video");
+const videoFullscreen = dialog.querySelector("[data-video-fullscreen]");
+function enterVideoFullscreen() {
+  try {
+    const request = video.requestFullscreen?.bind(video) || video.webkitEnterFullscreen?.bind(video);
+    request?.()?.catch?.(() => {});
+  } catch {
+    // Keep the enlarged player available when native fullscreen is unavailable.
+  }
+}
+if (videoFullscreen) {
+  videoFullscreen.hidden = !(video.requestFullscreen || video.webkitEnterFullscreen);
+  videoFullscreen.addEventListener("click", enterVideoFullscreen);
+}
 let stockTrigger;
 document.querySelectorAll("[data-open-stock]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -184,10 +197,17 @@ document.querySelectorAll("[data-open-stock]").forEach((button) => {
     if (!video.getAttribute("src")) video.src = "assets/estoque.mp4";
     dialog.showModal();
     video.play().catch(() => {});
+    if (matchMedia("(min-width: 48rem) and (hover: hover) and (pointer: fine)").matches) {
+      enterVideoFullscreen();
+    }
   });
 });
 dialog.addEventListener("close", () => {
   video.pause();
+  try {
+    if (document.fullscreenElement === video) void document.exitFullscreen().catch(() => {});
+    else if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen?.();
+  } catch {}
   stockTrigger?.focus({ preventScroll: true });
 });
 dialog.addEventListener("click", (event) => {

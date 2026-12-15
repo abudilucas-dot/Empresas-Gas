@@ -88,6 +88,12 @@ async function loadProduct(id) {
       original.dispose();
     }
     part.material = finishes.get(original);
+    if (id === "p45" && part.userData.viewerPart === "handle") {
+      // The source collar has faces with mixed winding; render both sides of
+      // its single repaired surface so the inside remains visible while orbiting.
+      part.material = part.material.clone();
+      part.material.side = THREE.DoubleSide;
+    }
     (part.userData.viewerPart === "handle" ? handle : body).add(part);
   }
   root.position.y = -1.48;
