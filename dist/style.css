@@ -209,6 +209,8 @@ img,video,canvas{display:block;max-width:100%}
 .section{padding-block:clamp(3.1rem,7vw,6.7rem)}
 /* Lay out distant sections as they approach the viewport, including anchor targets. */
 main > .section { content-visibility: auto; contain-intrinsic-size: auto 50rem; }
+/* Hash navigation and reloads need exact section positions before scrolling. */
+html:has(:target) main > .section { content-visibility: visible; }
 .section-intro{margin-bottom:clamp(1.65rem,3vw,2.65rem)}
 .section h2{font-size:clamp(3.3rem,7vw,6.2rem);margin:.22em 0 .19em}
 .section-intro > p:last-child:not(.eyebrow){max-width:36rem;color:var(--body)}
