@@ -1,10 +1,8 @@
 const viewer = document.querySelector("[data-viewer]");
 const canvas = viewer.querySelector(".viewer-canvas");
 const activate = viewer.querySelector(".viewer-activate");
-const navigation = viewer.querySelector(".viewer-navigation");
 const detail = viewer.querySelector(".viewer-detail");
 const hint = viewer.querySelector(".viewer-hint");
-const spin = viewer.querySelector(".viewer-spin");
 const options = Array.from(viewer.querySelectorAll("[data-model]"));
 const heading = document.querySelector("#model-title");
 const description = document.querySelector("#model-detail");
@@ -23,9 +21,7 @@ let focusControls = false;
 
 function setProductLoading(busy) {
   viewer.toggleAttribute("data-loading", busy);
-  navigation.inert = busy;
   canvas.inert = busy;
-  spin.disabled = busy;
   detail.hidden = busy || !rendered || current === "water";
   if (rendered) {
     activate.hidden = !busy;
@@ -64,11 +60,9 @@ function usePoster() {
   setProductLoading(false);
   viewer.removeAttribute("data-ready");
   canvas.replaceChildren();
-  navigation.hidden = true;
   detail.hidden = true;
   canvas.removeAttribute("tabindex");
   hint.hidden = true;
-  spin.hidden = true;
   activate.hidden = false;
   activate.disabled = true;
   activate.textContent = "Vista ilustrada";
@@ -94,13 +88,11 @@ async function enableModel() {
     const activatedWithFocus = focusControls && document.activeElement === activate;
     viewer.setAttribute("data-ready", "");
     activate.hidden = true;
-    navigation.hidden = false;
     detail.hidden = current === "water";
     canvas.tabIndex = 0;
     hint.hidden = false;
-    spin.hidden = motion.matches;
     if (activatedWithFocus) canvas.focus({ preventScroll: true });
-    status.textContent = "Modelo 3D pronto. Arraste em qualquer direção ou use as setas.";
+    status.textContent = "Modelo 3D pronto. Arraste em qualquer direção ou use as setas do teclado.";
   } catch {
     ready?.dispose();
     usePoster();
@@ -119,17 +111,6 @@ options.forEach((button) => button.addEventListener("click", () => {
 }));
 const directions = { left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] };
 const arrowKeys = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
-const viewNames = { front: "Vista de frente", top: "Vista por cima", bottom: "Vista por baixo" };
-
-navigation.addEventListener("click", (event) => {
-  const option = event.target.closest("button");
-  if (!option || !rendered) return;
-  if (option.dataset.orbit) rendered.orbit(...directions[option.dataset.orbit]);
-  if (option.dataset.view) {
-    rendered.view(option.dataset.view);
-    status.textContent = viewNames[option.dataset.view] + ".";
-  }
-});
 canvas.addEventListener("keydown", (event) => {
   const direction = arrowKeys[event.key];
   if (!rendered || !direction || event.altKey || event.metaKey || event.ctrlKey) return;
@@ -140,16 +121,11 @@ function setDetail(next) {
   if ((detail.getAttribute("aria-pressed") === "true") === next) return;
   detail.setAttribute("aria-pressed", String(next));
   detail.textContent = next ? "Vista geral" : "Ver alça";
-  hint.textContent = next ? "Alça · arraste para girar" : "Arraste em qualquer direção";
+  hint.querySelector("[data-viewer-hint-text]").textContent = next ? "Alça · arraste para girar" : "Arraste em qualquer direção";
   status.textContent = next ? "Vista da alça." : "Vista do botijão inteiro.";
   rendered?.inspect(next);
 }
 detail.addEventListener("click", () => setDetail(detail.getAttribute("aria-pressed") === "false"));
-spin.addEventListener("click", () => rendered?.spin());
-motion.addEventListener("change", () => {
-  spin.hidden = !rendered || motion.matches;
-});
-
 document.querySelectorAll("[data-show-model]").forEach((link) => {
   link.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;

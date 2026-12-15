@@ -7,7 +7,7 @@ const page = new URL("../dist/index.html", import.meta.url);
 const stylesheet = new URL("../dist/style.css", import.meta.url);
 let [html, css] = await Promise.all([readFile(page, "utf8"), readFile(stylesheet, "utf8")]);
 const fonts = [];
-for (const name of ["manrope", "barlow-800"]) {
+for (const name of ["manrope"]) {
   const font = await readFile(new URL(`../dist/assets/${name}.woff2`, import.meta.url));
   const source = `data:font/woff2;base64,${font.toString("base64")}`;
   const face = css.match(/@font-face\s*\{[^}]*\}/g)?.find((rule) => rule.includes(`assets/${name}.woff2`));
