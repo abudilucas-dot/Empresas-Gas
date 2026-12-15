@@ -22,29 +22,34 @@ function ring(parent, radius, thickness, y, material) {
   return piece;
 }
 
-function studioEnvironment(renderer) {
-  const studio = new THREE.Scene();
-  studio.background = new THREE.Color(0x182e46);
-  const plane = new THREE.PlaneGeometry(1, 1);
-  function softbox(x, y, z, width, height, color, strength) {
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(color).multiplyScalar(strength),
-      side: THREE.DoubleSide,
-    });
-    const panel = mesh(studio, plane, material, x, y, z);
-    panel.scale.set(width, height, 1);
-    panel.lookAt(0, 0, 0);
+async function studioEnvironment() {
+  // Baked studio reflections in RGBE8 avoid generating a PMREM on every visit.
+  const response = await fetch("./assets/studio.env.gz");
+  if (!response.ok) throw new Error("Studio light could not load");
+  const decompressed = response.body.pipeThrough(new DecompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(decompressed).arrayBuffer());
+  if (bytes.length !== 768 * 1024 * 4) throw new Error("Invalid studio light data");
+  const values = new Uint16Array(bytes.length);
+  for (let offset = 0; offset < bytes.length; offset += 65536) {
+    const end = Math.min(offset + 65536, bytes.length);
+    for (let index = offset; index < end; index += 4) {
+      const scale = bytes[index + 3] ? Math.pow(2, bytes[index + 3] - 136) : 0;
+      values[index] = THREE.DataUtils.toHalfFloat(bytes[index] * scale);
+      values[index + 1] = THREE.DataUtils.toHalfFloat(bytes[index + 1] * scale);
+      values[index + 2] = THREE.DataUtils.toHalfFloat(bytes[index + 2] * scale);
+      values[index + 3] = THREE.DataUtils.toHalfFloat(1);
+    }
+    // Keep scrolling and form controls responsive while preparing the texture.
+    if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+    else await new Promise((resolve) => setTimeout(resolve, 0));
   }
-  softbox(-3, 2, 3, 2.6, 4.6, 0xd9eaff, 3.5);
-  softbox(3, 2, -2, .8, 4.5, 0x9ccdff, 4.1);
-  softbox(.5, 4, 1, 3.2, 2, 0xeaffde, 2.8);
-  softbox(2.8, .5, 3.4, .5, 3.4, 0xb4daf9, 1.9);
-  const generator = new THREE.PMREMGenerator(renderer);
-  const environment = generator.fromScene(studio, .045);
-  studio.children.forEach((panel) => panel.material.dispose());
-  plane.dispose();
-  generator.dispose();
-  return environment;
+  const texture = new THREE.DataTexture(values, 768, 1024, THREE.RGBAFormat, THREE.HalfFloatType);
+  texture.mapping = THREE.CubeUVReflectionMapping;
+  texture.colorSpace = THREE.LinearSRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 function labelTexture(model) {
@@ -157,7 +162,8 @@ function buildWaterJug() {
   return { root, body };
 }
 
-export function mountModel(container, onLost, motion) {
+export async function mountModel(container, onLost, motion) {
+  const environment = await studioEnvironment();
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -165,8 +171,7 @@ export function mountModel(container, onLost, motion) {
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
   const scene = new THREE.Scene();
-  const environment = studioEnvironment(renderer);
-  scene.environment = environment.texture;
+  scene.environment = environment;
   const camera = new THREE.OrthographicCamera(-2, 2, 2, -2, .1, 30);
   scene.add(new THREE.HemisphereLight(0xb0d9ff, 0x425064, 1.05));
   const key = new THREE.DirectionalLight(0xe2f2ff, 2.5);
@@ -185,6 +190,7 @@ export function mountModel(container, onLost, motion) {
   ring(plinth, 1.345, .014, -1.52, band);
   scene.add(plinth);
 
+  let contextLost = false;
   const models = new Map();
   let current;
   let outgoing;
@@ -202,6 +208,7 @@ export function mountModel(container, onLost, motion) {
   let targetDetail = 0;
   let start = null;
   let frame = 0;
+  let preparing = false;
   let previousTime = 0;
   let captured = null;
   let lastX = 0;
@@ -214,6 +221,7 @@ export function mountModel(container, onLost, motion) {
   const settlingThreshold = .0025;
 
   function schedule() {
+    if (preparing || contextLost) return;
     if (!frame) frame = requestAnimationFrame(render);
   }
 
@@ -294,9 +302,12 @@ export function mountModel(container, onLost, motion) {
     schedule();
   }
 
-  function select(model) {
+  async function select(model) {
     const next = models.get(model) ?? (model === "water" ? buildWaterJug() : buildCylinder(model));
     if (next === current) return;
+    preparing = true;
+    cancelAnimationFrame(frame);
+    frame = 0;
     models.set(model, next);
     if (outgoing) scene.remove(outgoing.root);
     outgoing = current;
@@ -304,6 +315,9 @@ export function mountModel(container, onLost, motion) {
     current = next;
     scene.add(current.root);
     band.color.setHex(model === "p45" ? 0xffbb7b : model === "water" ? 0x65e5e9 : 0x86cde5);
+    await renderer.compileAsync(scene, camera);
+    if (current !== next || contextLost) return;
+    preparing = false;
     start = null;
     schedule();
   }
@@ -347,7 +361,6 @@ export function mountModel(container, onLost, motion) {
   canvas.addEventListener("pointercancel", release);
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
-  let contextLost = false;
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     contextLost = true;

@@ -14,7 +14,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const models = {
   p13: { title: "P13", detail: "13 kg · Uso residencial", poster: "assets/botijao.webp" },
   p45: { title: "P45", detail: "45 kg · Maior consumo", poster: "assets/botijao-p45.webp" },
-  water: { title: "Galão", detail: "Água mineral", poster: "assets/estoque.webp", alt: "Galões de água mineral no estoque da Gás Lar" },
+  water: { title: "Galão", detail: "Água mineral", poster: "assets/galoes-estoque.webp", alt: "Galões de água mineral no estoque da Gás Lar" },
 };
 let current = "p13";
 let rendered;
@@ -34,13 +34,14 @@ function selectModel(key) {
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
   if (key === "water") setDetail(false);
   detail.hidden = !rendered || key === "water";
-  rendered?.select(key);
+  void rendered?.select(key).catch(usePoster);
   status.textContent = `${model.title} selecionado. ${model.detail}.`;
 }
 
 function usePoster() {
   rendered = undefined;
   viewer.removeAttribute("data-ready");
+  canvas.replaceChildren();
   navigation.hidden = true;
   detail.hidden = true;
   canvas.removeAttribute("tabindex");
@@ -49,7 +50,7 @@ function usePoster() {
   activate.hidden = false;
   activate.disabled = true;
   activate.textContent = "Vista ilustrada";
-  status.textContent = "A ilustração do botijão está disponível.";
+  status.textContent = "A imagem do produto está disponível.";
 }
 
 async function enableModel() {
@@ -58,8 +59,13 @@ async function enableModel() {
   activate.textContent = "Carregando…";
   try {
     const { mountModel } = await import("./model.js");
-    rendered = mountModel(canvas, usePoster, motion);
-    rendered.select(current);
+    const ready = await mountModel(canvas, usePoster, motion);
+    let prepared;
+    do {
+      prepared = current;
+      await ready.select(prepared);
+    } while (prepared !== current);
+    rendered = ready;
     const activatedWithFocus = focusControls && document.activeElement === activate;
     viewer.setAttribute("data-ready", "");
     activate.hidden = true;
@@ -180,7 +186,7 @@ chooseDelivery(deliveryOptions[0]);
 deliverySwitch.hidden = false;
 
 if (navigator.clipboard?.writeText) {
-  document.querySelectorAll(".copy-address").forEach((button) => {
+  document.querySelectorAll(".location-actions .copy-address").forEach((button) => {
     button.hidden = false;
     let notice;
     button.addEventListener("click", async () => {
@@ -236,6 +242,42 @@ const quote = document.querySelector("#form-cotacao");
 const quoteResult = document.querySelector(".quote-result");
 const quoteSummary = document.querySelector("#cotacao-resumo");
 const quoteFeedback = document.querySelector(".quote-feedback");
+const quoteWhatsapp = document.querySelector("[data-quote-whatsapp]");
+const quoteInstagram = document.querySelector("[data-quote-instagram]");
+const quoteCompany = document.querySelector("#cotacao-unidade");
+const quoteCompanies = {
+  madrid: { name: "Madrid Gás", whatsapp: "5544997743689", instagram: "madridgas1" },
+  lar: { name: "Gás Lar", whatsapp: "5544997726124", instagram: "gaslarmaringa" },
+};
+let preparedAnswers = [];
+
+function updateQuoteChannels() {
+  const company = quoteCompanies[quoteCompany.value];
+  quoteSummary.value = [
+    `Olá, equipe da ${company.name}! Gostaria de uma cotação de gás para minha empresa.`,
+    "",
+    ...preparedAnswers,
+  ].join("\n");
+  const destination = new URL(`https://wa.me/${company.whatsapp}`);
+  destination.searchParams.set("text", quoteSummary.value);
+  quoteWhatsapp.href = destination.href;
+  quoteInstagram.href = `https://ig.me/m/${company.instagram}`;
+  quoteFeedback.textContent = `Resumo preparado para a ${company.name}.`;
+}
+
+quoteCompany.addEventListener("change", updateQuoteChannels);
+quoteInstagram.addEventListener("click", () => {
+  if (navigator.clipboard?.writeText) {
+    void navigator.clipboard.writeText(quoteSummary.value).then(
+      () => { quoteFeedback.textContent = "Resumo copiado. Cole a mensagem na conversa do Instagram."; },
+      () => { quoteFeedback.textContent = "Use Copiar respostas para copiar a mensagem antes de colar no Instagram."; },
+    );
+  } else {
+    quoteSummary.focus();
+    quoteSummary.select();
+    quoteFeedback.textContent = "Copie o texto selecionado e cole na conversa do Instagram.";
+  }
+});
 const quoteLabels = [
   ["valor", "Valor pago"],
   ["fornecedor", "Fornecedor anterior"],
@@ -260,9 +302,9 @@ quote.addEventListener("submit", (event) => {
     }
     lines.push(`${label}: ${answer}`);
   }
-  quoteSummary.value = ["Olá! Gostaria de uma cotação de gás para minha empresa.", "", ...lines].join("\n");
+  preparedAnswers = lines;
+  updateQuoteChannels();
   quoteResult.hidden = false;
-  quoteFeedback.textContent = "Resumo pronto para copiar e compartilhar.";
   quoteSummary.focus();
 });
 document.querySelector("[data-copy-quote]").addEventListener("click", async () => {

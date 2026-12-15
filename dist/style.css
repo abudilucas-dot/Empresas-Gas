@@ -486,7 +486,7 @@ footer p{color:#bdced9;font-size:.84rem}
 .quote-form, .quote-result, .quote-field { display: grid; gap: .45rem; }
 .quote-form { gap: .95rem; }
 .quote-field label, .quote-result label { font-weight: 800; line-height: 1.35; }
-.quote-field input, .quote-result textarea {
+.quote-field input, .quote-result textarea, .quote-result select {
   width: 100%;
   padding: .62rem .75rem;
   border: 1px solid #7898a8;
@@ -512,3 +512,27 @@ footer p{color:#bdced9;font-size:.84rem}
 
 .viewer-bottom { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .4rem; }
 .viewer-note { color: #c2d3de; font-size: .78rem; }
+
+
+.quote-result select {
+  min-height: 3rem;
+  margin-bottom: .55rem;
+}
+.quote-help {
+  color: #c8dbe4;
+  font-size: .87rem;
+  line-height: 1.5;
+}
+.quote-actions .copy-address {
+  color: var(--white);
+  border-color: #7898a8;
+}
+.quote-actions .copy-address:hover {
+  background: #203e50;
+}
+
+
+.viewer-navigation[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
