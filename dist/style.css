@@ -579,6 +579,38 @@ img,video,canvas {
 .service-grid .service-list {
   margin-top:0
 }
+.company-facts {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1rem;
+  margin:0 0 2.5rem;
+  padding:1.5rem;
+  border:1px solid var(--line);
+  border-radius:.8rem;
+  background:#f4f8fc
+}
+.company-facts>div {
+  min-width:0
+}
+.company-facts dt {
+  color:var(--body);
+  font-size:.73rem;
+  margin-bottom:.35rem
+}
+.company-facts dd {
+  margin:0;
+  font-size:clamp(.95rem,1.6vw,1.2rem);
+  font-weight:800;
+  letter-spacing:-.025em;
+  color:var(--blue)
+}
+@media(max-width:47rem) {
+  .company-facts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:1.15rem;
+    gap:1.2rem .9rem
+  }
+}
 .company-grid,.location-grid {
   display:grid;
   grid-template-columns:1fr 1fr;
