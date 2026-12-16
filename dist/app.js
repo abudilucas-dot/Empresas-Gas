@@ -302,7 +302,7 @@ quoteInstagram.addEventListener("click", () => {
 });
 const quoteLabels = [
   ["valor", "Valor pago"],
-  ["fornecedor", "Fornecedor anterior"],
+  ["fornecedor", "Fornecedor atual"],
   ["quantidade", "Consumo semanal"],
 ];
 quote.addEventListener("input", (event) => {
