@@ -1,24 +1,19 @@
-// Presentation experiment: this file is intentionally absent from production.
+// The entrance runs on fresh home navigation and reloads made at the top.
 const root = document.documentElement;
 const intro = document.querySelector('.site-intro');
-const skip = intro.querySelector('button');
-const replay = document.querySelector('[data-replay-intro]');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let run = 0;
 let leaveTimer;
 let limitTimer;
-let returnFocus;
 
 function restorePage() {
   root.removeAttribute('data-opening');
   intro.setAttribute('aria-hidden', 'true');
+  scrollTo({ top: 0, behavior: 'instant' });
   document.querySelectorAll('[data-intro-inert]').forEach(node => {
     node.inert = false;
     node.removeAttribute('data-intro-inert');
   });
-  if (intro.contains(document.activeElement)) {
-    (returnFocus || document.querySelector('.hero-actions a')).focus({ preventScroll: true });
-  }
 }
 
 function finish(immediate = false) {
@@ -32,13 +27,12 @@ function finish(immediate = false) {
   leaveTimer = setTimeout(restorePage, 480);
 }
 
-async function start(replaying = false) {
+async function start() {
   if (reduce.matches) return;
-  if (!replaying && !root.hasAttribute('data-opening')) return;
+  if (!root.hasAttribute('data-opening')) return;
   const thisRun = ++run;
   clearTimeout(leaveTimer);
   clearTimeout(limitTimer);
-  returnFocus = replaying ? replay : null;
   root.dataset.opening = 'active';
   intro.setAttribute('aria-hidden', 'false');
   for (const node of document.querySelectorAll('body > :not(.site-intro):not(script):not(dialog)')) {
@@ -46,8 +40,6 @@ async function start(replaying = false) {
     node.inert = true;
     node.setAttribute('data-intro-inert', '');
   }
-  try { sessionStorage.setItem('gas-intro-seen', '1'); } catch {}
-  if (replaying) skip.focus({ preventScroll: true });
   const started = performance.now();
   // A short brand entrance, never a fabricated download percentage.
   // Only critical content is considered; video and 3D never hold the entrance.
@@ -59,13 +51,13 @@ async function start(replaying = false) {
   leaveTimer = setTimeout(() => { if (thisRun === run) finish(); }, remaining);
 }
 
-skip.addEventListener('click', () => finish(true));
 document.addEventListener('keydown', event => { if (event.key === 'Escape') finish(true); });
-window.addEventListener('pagehide', () => finish(true));
-reduce.addEventListener('change', () => {
-  replay.hidden = reduce.matches;
-  if (reduce.matches) finish(true);
-});
-replay.hidden = reduce.matches;
-replay.addEventListener('click', () => void start(true));
+function savePosition() {
+  try {
+    sessionStorage.setItem('gas-reload-position', JSON.stringify({ url: location.href, y: scrollY }));
+  } catch {}
+}
+window.addEventListener('pagehide', () => { savePosition(); finish(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') savePosition(); });
+reduce.addEventListener('change', () => { if (reduce.matches) finish(true); });
 void start();
