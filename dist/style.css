@@ -586,3 +586,9 @@ html[data-opening=leaving] .site-intro { animation:intro-exit .48s cubic-bezier(
 }
 
 html[data-opening=active] .hero-content>* { animation-play-state:paused }
+
+/* Keep the scrollbar gutter stable while the entrance or a modal locks scrolling. */
+html.lenis,html.lenis body { height:auto }
+html.lenis { scrollbar-gutter:stable }
+html.lenis.lenis-stopped { overflow:hidden }
+dialog { overscroll-behavior:contain }
