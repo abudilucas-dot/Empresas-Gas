@@ -23,7 +23,7 @@
 <style id="site-styles">
 
 @property --header-height { syntax:"<length>"; inherits:false; initial-value:89px }
-:root { color-scheme:light; --ink:#122a36; --blue:#124cc5; --paper:#f5f4ef; --muted:#52636a; --line:#d3d9d9; --sans:Manrope,Arial,sans-serif; --header-height:89px }
+:root { color-scheme:light; --ink:#122a36; --blue:#124cc5; --paper:#f5f4ef; --muted:#52636a; --line:#d3d9d9; --sans:Manrope,Arial,sans-serif; --header-height:89px; --radius-control:999px; --control-height:3.25rem; --control-height-small:2.75rem }
 * ,*::before,*::after { box-sizing:border-box }
 html { scroll-behavior:smooth; scroll-padding-top:calc(var(--header-height) + 18px) }
 body { margin:0; color:var(--ink); background:var(--paper); font:500 1rem/1.7 var(--sans) }
@@ -41,15 +41,17 @@ button svg,a svg { flex:none }
 .visually-hidden,.skip:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .skip:focus { position:fixed; left:1rem; top:1rem; padding:.7rem 1rem; background:white; color:var(--ink); z-index:30 }
 .eyebrow { color:#405970; font-size:.67rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; line-height:1.6 }
-.button { display:inline-flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:3.3rem; padding:.85rem 1.2rem; border:1px solid transparent; border-radius:2px; background:var(--blue); color:white; font-size:.85rem; font-weight:800; line-height:1.5; text-align:left; transition:background .2s,box-shadow .2s }
+.button { display:inline-flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:var(--control-height); padding:.75rem 1.25rem; border:1px solid transparent; border-radius:var(--radius-control); background:var(--blue); color:white; font-size:.85rem; font-weight:800; line-height:1.5; text-align:left; transition:background .2s,box-shadow .2s }
 .button:hover { background:#09368f; box-shadow:0 4px 0 #071e311c }
 .button svg { transition:transform .2s }
 .button:hover svg,.text-link:hover svg { transform:translateX(4px) }
 .button-light { background:#fff; color:#122a36 }
 .button-light:hover { background:#dfeafa }
-.button-small { min-height:2.75rem; padding:.65rem .9rem; font-size:.76rem }
+.button-small { min-height:var(--control-height-small); padding:.65rem .9rem; font-size:.76rem }
 .text-link { display:inline-flex; align-items:center; justify-content:space-between; gap:1.1rem; min-height:2.75rem; padding-block:.4rem; font-size:.84rem; font-weight:750; text-decoration:underline; text-underline-offset:.35rem; text-decoration-color:#899aa4 }
 .text-link svg { transition:transform .2s }
+.action-arrow { width:1.25rem; height:1.25rem; flex:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+.action-arrow-up { rotate:-90deg }
 .site-header { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--line) }
 .header-inner { display:flex; align-items:center; justify-content:space-between; gap:2rem; min-height:88px }
 .signature { display:inline-flex; align-items:center; flex:none; gap:1rem }
@@ -61,7 +63,7 @@ button svg,a svg { flex:none }
 .desktop-nav a { display:grid; align-items:center; min-height:2.75rem; position:relative }
 .desktop-nav a::after { position:absolute; content:""; left:0; right:0; bottom:1px; height:2px; background:var(--blue); transform:scaleX(0); transform-origin:left; transition:transform .2s }
 .desktop-nav a:is(:hover,[aria-current])::after { transform:scaleX(1) }
-.header-order { min-height:2.75rem; font-size:.75rem; gap:1rem }
+.header-order { min-height:var(--control-height-small); font-size:.75rem; gap:1rem }
 .mobile-menu { display:none }
 .hero { position:relative; isolation:isolate; min-height:clamp(42rem,calc(100svh - 89px),52rem); color:#fff; background:#071d2b; overflow:hidden }
 .hero-media { position:absolute; inset:0; z-index:-1 }
@@ -95,7 +97,7 @@ button svg,a svg { flex:none }
 .story-layout { display:grid; grid-template-columns:1.3fr 1fr; gap:clamp(2rem,5vw,5rem); align-items:center }
 .operation-photo { display:block; position:relative }
 .operation-photo img { width:100%; height:auto; aspect-ratio:16/9; object-fit:contain }
-.photo-expand { position:absolute; right:.75rem; bottom:.75rem; display:grid; place-items:center; width:2.75rem; height:2.75rem; color:#fff; background:#071d2bd9 }
+.photo-expand { border-radius:50%; position:absolute; right:.75rem; bottom:.75rem; display:grid; place-items:center; width:2.75rem; height:2.75rem; color:#fff; background:#071d2bd9 }
 .story-photo figcaption { margin-top:.65rem; color:var(--muted); font-size:.65rem }
 .story-lead { margin-bottom:1.2rem; font-size:1.5rem; line-height:1.3; font-weight:750; letter-spacing:-.04em }
 .story-copy>p:not(.story-lead) { margin-bottom:1rem; color:var(--muted); font-size:.89rem }
@@ -146,7 +148,7 @@ button svg,a svg { flex:none }
 .viewer-caption,.viewer-bottom { display:flex; justify-content:space-between; align-items:center; gap:.75rem; border-top:1px solid #bbc6be; padding:.75rem 0; min-height:3.9rem }
 .viewer-caption strong { display:inline-block; font-size:1.1rem; font-weight:800; margin-right:.8rem; letter-spacing:-.03em }
 .viewer-caption span,.viewer-hint { color:var(--muted); font-size:.7rem }
-.viewer-activate,.viewer-detail { min-height:2.75rem; min-width:6.5rem; padding:.5rem .75rem; border:1px solid #8c9e94; color:var(--ink); background:transparent; font-size:.7rem; font-weight:750 }
+.viewer-activate,.viewer-detail { border-radius:var(--radius-control); min-height:var(--control-height-small); min-width:6.5rem; padding:.5rem .75rem; border:1px solid #8c9e94; color:var(--ink); background:transparent; font-size:.7rem; font-weight:750 }
 .viewer-activate:hover,.viewer-detail:hover { background:#d9e3da }
 .viewer-detail[aria-pressed=true] { background:var(--ink); color:#fff }
 .viewer-activate:disabled { cursor:default }
@@ -206,7 +208,7 @@ button svg,a svg { flex:none }
 .location-actions-primary,.location-social { display:flex; align-items:center; gap:.5rem 1rem; flex-wrap:wrap }
 .location-social a { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.75rem; font-weight:750; text-decoration:underline; text-underline-offset:.25rem }
 .location-grid article:target { border-top-width:4px }
-.copy-address { min-height:2.75rem; padding:.6rem .8rem; border:1px solid #8ea2ad; border-radius:0; color:var(--ink); background:transparent; font-size:.7rem; font-weight:750 }
+.copy-address { min-height:var(--control-height-small); padding:.6rem .8rem; border:1px solid #8ea2ad; border-radius:var(--radius-control); color:var(--ink); background:transparent; font-size:.7rem; font-weight:750 }
 .copy-address:hover { background:#e9eff1 }
 footer { padding:2.5rem 0; background:#eaece8; border-top:1px solid var(--line) }
 .footer-inner { display:flex; align-items:center; justify-content:space-between; gap:2rem }
@@ -243,7 +245,7 @@ footer .text-link { font-size:.7rem }
   min-height:2.75rem;
   padding:.55rem .85rem;
   border:1px solid #7897af;
-  border-radius:.4rem;
+  border-radius:var(--radius-control);
   color:#102c43;
   background:#e4f0fc;
   font-size:.8rem;
@@ -337,7 +339,7 @@ footer .text-link { font-size:.7rem }
   min-height:2.75rem;
   padding:.5rem .8rem;
   border:0;
-  border-radius:.4rem;
+  border-radius:var(--radius-control);
   background:#e4f0fc;
   color:var(--ink);
   font-weight:750;
@@ -451,7 +453,6 @@ footer .text-link { font-size:.7rem }
   .unit-order strong { font-size:1.3rem; margin:.45rem 0 }
   .unit-order-top { font-size:.6rem }
   .unit-order-action { font-size:.65rem }
-  .unit-order-action svg { width:16px }
   .section { padding-block:3.5rem }
   .section h2 { font-size:clamp(2.2rem,9vw,3rem) }
   .story-heading,.section-intro { display:block; margin-bottom:1.6rem }
@@ -489,7 +490,6 @@ footer .text-link { font-size:.7rem }
   .product-order label { grid-column:1/-1; font-size:.64rem }
   .product-order select { font-size:.76rem; padding:.7rem .5rem; height:3.3rem }
   .product-order .button { height:3.3rem; font-size:.67rem; padding:.6rem; gap:.3rem }
-  .product-order .button svg { width:14px }
   .product-order small { grid-column:1/-1; font-size:.59rem }
   .quote-layout { grid-template-columns:1fr; gap:2rem }
   .quote-intro h2 { margin:1rem 0 1.2rem }
@@ -556,7 +556,7 @@ footer .text-link { font-size:.7rem }
     <div class="shell header-inner">
       <a class="signature" href="#inicio"><span class="brand brand-lar"><img src="assets/gas-lar.webp" width="150" height="150" alt=""><span>Gás Lar<small>Jardim Rebouças</small></span></span><span class="brand-divider" aria-hidden="true"></span><span class="brand brand-madrid"><img src="assets/madrid.webp" width="150" height="150" alt=""><span>Madrid Gás<small>Cidade Alta</small></span></span></a>
       <nav class="desktop-nav" aria-label="Navegação principal"><a href="#empresas">Nossa história</a><a href="#catalogo">Produtos</a><a href="#cotacao">Para empresas</a><a href="#enderecos">Unidades</a></nav>
-      <a class="button header-order" href="#pedido">Pedir gás <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <a class="button header-order" href="#pedido">Pedir gás <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
       <details class="mobile-menu"><summary aria-label="Abrir menu de navegação"><span>Menu</span><svg aria-hidden="true" width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4h18M1 12h18"/></svg></summary><nav aria-label="Navegação no celular"><a href="#empresas">Nossa história</a><a href="#catalogo">Produtos</a><a href="#cotacao">Para empresas</a><a href="#enderecos">Unidades</a><a href="#pedido">Fazer um pedido</a></nav></details>
     </div>
   </header>
@@ -566,7 +566,7 @@ footer .text-link { font-size:.7rem }
         <p class="eyebrow">Gás Lar &amp; Madrid Gás · Maringá, PR</p>
         <h1 id="hero-title">Gás e água.<br>Em toda<br><em>Maringá.</em></h1>
         <p class="hero-desc">Duas unidades da nossa cidade. Gás de cozinha e água mineral para a sua casa e para o seu negócio.</p>
-        <div class="hero-actions"><a class="button button-light" href="#pedido">Fazer meu pedido <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="text-link" href="#cotacao">Cotação para empresas <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+        <div class="hero-actions"><a class="button button-light" href="#pedido">Fazer meu pedido <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="text-link" href="#cotacao">Cotação para empresas <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
       </div>
       <a class="hero-media" href="assets/operacao/vista-geral-1280.webp" data-photo data-photo-title="Vista geral da Gás Lar" aria-label="Ampliar foto da unidade no Jardim Rebouças" target="_blank" rel="noopener">
         <img class="hero-image" src="assets/operacao/vista-geral-1280.webp" srcset="assets/operacao/vista-geral-480.webp 480w, assets/operacao/vista-geral-800.webp 800w, assets/operacao/vista-geral-1280.webp 1280w" sizes="100vw" width="1280" height="720" fetchpriority="high" alt="Vista aérea da unidade da Gás Lar no Jardim Rebouças, com fachada, pátio e botijões">
@@ -577,8 +577,8 @@ footer .text-link { font-size:.7rem }
       <div class="shell order-layout">
         <div class="order-intro"><p class="eyebrow">01 / Pedido direto</p><h2 id="order-title">Com qual revenda<br>vamos conversar?</h2><p>O WhatsApp abre com a mensagem pronta para você revisar e enviar.</p></div>
         <div class="order-options">
-          <a class="unit-order lar" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="lar" target="_blank" rel="noopener"><span class="unit-order-top">Jardim Rebouças <span>01</span></span><strong>Gás Lar</strong><span class="unit-order-action">Pedir pelo WhatsApp <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="unit-order madrid" href="https://wa.me/5544997743689?text=Ol%C3%A1%2C+equipe+da+Madrid+G%C3%A1s%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="madrid" target="_blank" rel="noopener"><span class="unit-order-top">Cidade Alta <span>02</span></span><strong>Madrid Gás</strong><span class="unit-order-action">Pedir pelo WhatsApp <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+          <a class="unit-order lar" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="lar" target="_blank" rel="noopener"><span class="unit-order-top">Jardim Rebouças <span>01</span></span><strong>Gás Lar</strong><span class="unit-order-action">Pedir pelo WhatsApp <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+          <a class="unit-order madrid" href="https://wa.me/5544997743689?text=Ol%C3%A1%2C+equipe+da+Madrid+G%C3%A1s%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="madrid" target="_blank" rel="noopener"><span class="unit-order-top">Cidade Alta <span>02</span></span><strong>Madrid Gás</strong><span class="unit-order-action">Pedir pelo WhatsApp <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
         </div>
       </div>
     </section>
@@ -588,7 +588,7 @@ footer .text-link { font-size:.7rem }
         <div class="story-heading"><p class="eyebrow">02 / A nossa história</p><h2 id="story-title">Uma sala em 2016.<br>Duas unidades hoje.</h2></div>
         <div class="story-layout">
           <figure class="story-photo" data-reveal><a class="operation-photo" href="assets/operacao/fachada-1280.webp" data-photo data-photo-title="Fachada da Gás Lar" aria-label="Ampliar foto: fachada da Gás Lar" target="_blank" rel="noopener"><img src="assets/operacao/fachada-800.webp" srcset="assets/operacao/fachada-480.webp 480w, assets/operacao/fachada-800.webp 800w, assets/operacao/fachada-1280.webp 1280w" sizes="(max-width: 47rem) calc(100vw - 2rem), 55vw" width="1280" height="720" loading="lazy" decoding="async" alt="Fachada da Gás Lar no Jardim Rebouças vista de cima"><span class="photo-expand"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></span></a><figcaption>Gás Lar · Jardim Rebouças, Maringá</figcaption></figure>
-          <div class="story-copy" data-reveal><p class="story-lead">Começamos com água.<br>Crescemos com a cidade.</p><p>A Gás Lar começou em 2016, em uma pequena sala com dois portões, vendendo apenas galões de água de 20 litros. Com o tempo, o negócio cresceu e passou a trabalhar também com gás de cozinha.</p><p>Hoje, Gás Lar e Madrid Gás são duas empresas do mesmo proprietário, com unidades no Jardim Rebouças e no Cidade Alta. As duas atendem toda Maringá.</p><a class="text-link" href="#enderecos">Conhecer as duas unidades <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+          <div class="story-copy" data-reveal><p class="story-lead">Começamos com água.<br>Crescemos com a cidade.</p><p>A Gás Lar começou em 2016, em uma pequena sala com dois portões, vendendo apenas galões de água de 20 litros. Com o tempo, o negócio cresceu e passou a trabalhar também com gás de cozinha.</p><p>Hoje, Gás Lar e Madrid Gás são duas empresas do mesmo proprietário, com unidades no Jardim Rebouças e no Cidade Alta. As duas atendem toda Maringá.</p><a class="text-link" href="#enderecos">Conhecer as duas unidades <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
         </div>
         <div class="operation-media" role="group" aria-label="Fotos e vídeo da operação da Gás Lar">
           <a class="operation-tile" href="assets/operacao/estoque-botijoes-1280.webp" data-photo data-photo-title="Estoque de botijões" aria-label="Ampliar foto: estoque de botijões" target="_blank" rel="noopener"><img src="assets/operacao/estoque-botijoes-480.webp" srcset="assets/operacao/estoque-botijoes-480.webp 480w, assets/operacao/estoque-botijoes-800.webp 800w" sizes="(max-width: 47rem) calc((100vw - 3rem)/3), 30vw" width="1280" height="720" loading="lazy" decoding="async" alt="Botijões organizados na área de armazenamento da Gás Lar"><span>Estoque de botijões<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></span></a>
@@ -605,7 +605,7 @@ footer .text-link { font-size:.7rem }
           <div class="product-copy" data-product-copy>
             <span class="product-index" aria-hidden="true" data-product-index>01 / 03</span><h3 id="product-heading">Gás para a rotina<br>da sua casa.</h3><p id="product-copy">O P13 é o botijão de 13 kg para cozinhas residenciais. Consulte a disponibilidade e a entrega com a sua revenda.</p>
             <dl class="product-facts"><div><dt>Produto</dt><dd id="product-spec">13 kg de GLP</dd></div><div><dt>Indicado para</dt><dd id="product-use">Uso residencial</dd></div></dl>
-            <div class="product-order"><label for="catalogo-unidade">Sua revenda</label><select id="catalogo-unidade" data-unit-picker><option value="lar">Gás Lar · Jardim Rebouças</option><option value="madrid">Madrid Gás · Cidade Alta</option></select><a class="button" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-current-whatsapp data-product-order target="_blank" rel="noopener"><span data-product-order-label>Pedir P13 no WhatsApp</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><small>Valor e prazo são confirmados pela equipe.</small></div>
+            <div class="product-order"><label for="catalogo-unidade">Sua revenda</label><select id="catalogo-unidade" data-unit-picker><option value="lar">Gás Lar · Jardim Rebouças</option><option value="madrid">Madrid Gás · Cidade Alta</option></select><a class="button" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-current-whatsapp data-product-order target="_blank" rel="noopener"><span data-product-order-label>Pedir P13 no WhatsApp</span><svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><small>Valor e prazo são confirmados pela equipe.</small></div>
           </div>
           <div class="viewer" data-viewer data-product="p13" aria-label="Explorar gás e água em 3D">
             <div class="viewer-panel">
@@ -629,10 +629,10 @@ footer .text-link { font-size:.7rem }
             <div class="quote-field"><label for="cotacao-valor"><span>01</span> Quanto a empresa paga pelo gás?</label><input id="cotacao-valor" name="valor" type="text" placeholder="Ex. R$ 110 por botijão" maxlength="100" required></div>
             <div class="quote-field"><label for="cotacao-fornecedor"><span>02</span> De qual empresa compra o gás atualmente?</label><input id="cotacao-fornecedor" name="fornecedor" type="text" placeholder="Nome do fornecedor atual" maxlength="100" required></div>
             <div class="quote-field"><label for="cotacao-quantidade"><span>03</span> Quanto gás a empresa usa por semana?</label><input id="cotacao-quantidade" name="quantidade" type="text" placeholder="Ex. 3 botijões P45" maxlength="100" required></div>
-            <button class="button" type="submit">Preparar meu resumo <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+            <button class="button" type="submit">Preparar meu resumo <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
           </form>
           <noscript><p>Entre em contato com uma das <a href="#enderecos">duas revendas</a> com os três dados em mãos para consultar uma cotação.</p></noscript>
-          <div class="quote-result" hidden><div class="quote-result-heading"><span class="result-check" aria-hidden="true">✓</span><h3>Resumo pronto.</h3></div><label for="cotacao-unidade">Com qual revenda quer conversar?</label><select id="cotacao-unidade" data-unit-picker aria-describedby="cotacao-envio"><option value="lar">Gás Lar · Jardim Rebouças</option><option value="madrid">Madrid Gás · Cidade Alta</option></select><label for="cotacao-resumo">Sua mensagem para a equipe</label><textarea id="cotacao-resumo" rows="6" readonly></textarea><div class="quote-actions"><a class="button" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-quote-whatsapp target="_blank" rel="noopener">Continuar no WhatsApp <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="text-link" href="https://ig.me/m/gaslarmaringa" data-quote-instagram target="_blank" rel="noopener">Copiar e abrir Instagram</a><button class="copy-address" type="button" data-copy-quote>Copiar respostas</button></div><p class="quote-help" id="cotacao-envio">Você revisa e envia a mensagem no WhatsApp. Para falar pelo Instagram, cole o resumo na conversa da revenda.</p><p class="quote-feedback" role="status"></p></div>
+          <div class="quote-result" hidden><div class="quote-result-heading"><span class="result-check" aria-hidden="true">✓</span><h3>Resumo pronto.</h3></div><label for="cotacao-unidade">Com qual revenda quer conversar?</label><select id="cotacao-unidade" data-unit-picker aria-describedby="cotacao-envio"><option value="lar">Gás Lar · Jardim Rebouças</option><option value="madrid">Madrid Gás · Cidade Alta</option></select><label for="cotacao-resumo">Sua mensagem para a equipe</label><textarea id="cotacao-resumo" rows="6" readonly></textarea><div class="quote-actions"><a class="button" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-quote-whatsapp target="_blank" rel="noopener">Continuar no WhatsApp <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="text-link" href="https://ig.me/m/gaslarmaringa" data-quote-instagram target="_blank" rel="noopener">Copiar e abrir Instagram</a><button class="copy-address" type="button" data-copy-quote>Copiar respostas</button></div><p class="quote-help" id="cotacao-envio">Você revisa e envia a mensagem no WhatsApp. Para falar pelo Instagram, cole o resumo na conversa da revenda.</p><p class="quote-feedback" role="status"></p></div>
         </div>
       </div>
     </section>
@@ -656,7 +656,7 @@ footer .text-link { font-size:.7rem }
             </div>
             <div class="location-actions">
               <div class="location-actions-primary">
-                <a class="button button-small" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="lar" target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                <a class="button button-small" href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="lar" target="_blank" rel="noopener">WhatsApp <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
                 <button type="button" class="copy-address" hidden>Copiar endereço</button>
                 <a class="button button-small" href="https://www.google.com/maps/search/?api=1&amp;query=Avenida%20Pioneiro%20Ant%C3%B4nio%20Franco%20de%20Morais%2C%202494%2C%20Jardim%20Rebou%C3%A7as%2C%20Maring%C3%A1%2C%2087083-633" target="_blank" rel="noopener">Ver no Google Maps</a>
               </div>
@@ -683,7 +683,7 @@ footer .text-link { font-size:.7rem }
             </div>
             <div class="location-actions">
               <div class="location-actions-primary">
-                <a class="button button-small" href="https://wa.me/5544997743689?text=Ol%C3%A1%2C+equipe+da+Madrid+G%C3%A1s%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="madrid" target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                <a class="button button-small" href="https://wa.me/5544997743689?text=Ol%C3%A1%2C+equipe+da+Madrid+G%C3%A1s%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" data-select-unit="madrid" target="_blank" rel="noopener">WhatsApp <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
                 <button type="button" class="copy-address" hidden>Copiar endereço</button>
                 <a class="button button-small" href="https://www.google.com/maps/search/?api=1&amp;query=Madrid%20G%C3%A1s%20Av.%20Carmen%20Miranda%201875%20Maring%C3%A1" target="_blank" rel="noopener">Ver no Google Maps</a>
               </div>
@@ -697,8 +697,8 @@ footer .text-link { font-size:.7rem }
       </div>
     </section>
   </main>
-  <footer><div class="shell footer-inner"><a class="signature" href="#inicio"><span class="brand brand-lar"><img src="assets/gas-lar.webp" width="150" height="150" alt=""><span>Gás Lar<small>Jardim Rebouças</small></span></span><span class="brand-divider" aria-hidden="true"></span><span class="brand brand-madrid"><img src="assets/madrid.webp" width="150" height="150" alt=""><span>Madrid Gás<small>Cidade Alta</small></span></span></a><p>Gás e água em toda Maringá.<small>Prévia de apresentação</small></p><a class="text-link" href="#inicio">Voltar ao início ↑</a></div></footer>
-  <aside class="mobile-order" aria-label="Atendimento da revenda selecionada" hidden><div><strong data-unit-name>Gás Lar</strong><a href="#pedido">Trocar revenda</a></div><a class="button" data-current-whatsapp href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" target="_blank" rel="noopener">Pedir agora <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></aside>
+  <footer><div class="shell footer-inner"><a class="signature" href="#inicio"><span class="brand brand-lar"><img src="assets/gas-lar.webp" width="150" height="150" alt=""><span>Gás Lar<small>Jardim Rebouças</small></span></span><span class="brand-divider" aria-hidden="true"></span><span class="brand brand-madrid"><img src="assets/madrid.webp" width="150" height="150" alt=""><span>Madrid Gás<small>Cidade Alta</small></span></span></a><p>Gás e água em toda Maringá.<small>Prévia de apresentação</small></p><a class="text-link" href="#inicio">Voltar ao início <svg class="action-arrow action-arrow-up" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></footer>
+  <aside class="mobile-order" aria-label="Atendimento da revenda selecionada" hidden><div><strong data-unit-name>Gás Lar</strong><a href="#pedido">Trocar revenda</a></div><a class="button" data-current-whatsapp href="https://wa.me/5544997726124?text=Ol%C3%A1%2C+equipe+da+G%C3%A1s+Lar%21+Gostaria+de+fazer+um+pedido.+Podem+me+informar+os+produtos%2C+o+valor+e+a+entrega+para+o+meu+endere%C3%A7o%3F" target="_blank" rel="noopener">Pedir agora <svg class="action-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></aside>
   <dialog class="photo-dialog" aria-labelledby="photo-title">
     <div class="photo-head">
       <h2 id="photo-title">Fotos da Gás Lar</h2>
