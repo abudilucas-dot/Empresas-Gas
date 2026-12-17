@@ -151,6 +151,57 @@ if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-data: reduc
   }
 }
 
+// Photo links also work as direct image links when JavaScript is unavailable.
+const photoLinks = Array.from(document.querySelectorAll("[data-photo]"));
+const photoDialog = document.querySelector(".photo-dialog");
+const photoFull = photoDialog.querySelector(".photo-full");
+const photoStage = photoDialog.querySelector(".photo-stage");
+const photoTitle = photoDialog.querySelector("#photo-title");
+const photoCount = photoDialog.querySelector(".photo-count");
+const photoError = photoDialog.querySelector(".photo-error");
+let photoIndex = 0;
+let photoTrigger;
+
+function showPhoto(index) {
+  photoIndex = (index + photoLinks.length) % photoLinks.length;
+  const link = photoLinks[photoIndex];
+  photoStage.setAttribute("aria-busy", "true");
+  photoError.hidden = true;
+  photoFull.alt = link.querySelector("img").alt;
+  photoFull.src = link.href;
+  photoTitle.textContent = link.dataset.photoTitle;
+  photoCount.textContent = `${photoIndex + 1} de ${photoLinks.length}`;
+  if (photoFull.complete && photoFull.naturalWidth > 0) photoStage.setAttribute("aria-busy", "false");
+}
+photoFull.addEventListener("load", () => photoStage.setAttribute("aria-busy", "false"));
+photoFull.addEventListener("error", () => {
+  photoStage.setAttribute("aria-busy", "false");
+  photoError.hidden = false;
+});
+photoLinks.forEach((link, index) => {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    photoTrigger = link;
+    showPhoto(index);
+    photoDialog.showModal();
+  });
+});
+photoDialog.querySelector("[data-photo-previous]").addEventListener("click", () => showPhoto(photoIndex - 1));
+photoDialog.querySelector("[data-photo-next]").addEventListener("click", () => showPhoto(photoIndex + 1));
+photoDialog.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  showPhoto(photoIndex + (event.key === "ArrowRight" ? 1 : -1));
+});
+photoDialog.addEventListener("close", () => photoTrigger?.focus({ preventScroll: true }));
+photoDialog.addEventListener("click", (event) => {
+  if (event.target !== photoDialog) return;
+  const box = photoDialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) photoDialog.close();
+});
+
 const dialog = document.querySelector(".video-dialog");
 const video = dialog.querySelector("video");
 const videoFullscreen = dialog.querySelector("[data-video-fullscreen]");
