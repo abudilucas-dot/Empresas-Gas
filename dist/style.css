@@ -171,7 +171,8 @@ button svg,a svg { flex:none }
 .location-head h3 { margin:.8rem 0; font-size:2.4rem }
 .location-about { font-size:.77rem; line-height:1.8; color:var(--muted) }
 .location-grid address { font-style:normal; font-size:.85rem; color:var(--muted); margin-bottom:.8rem }
-.location-phone { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:750 }
+.location-phones { display:flex; flex-wrap:wrap; gap:0 1.2rem }
+.location-phone { white-space:nowrap; display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:750 }
 .location-phone:hover { text-decoration:underline; text-underline-offset:.3rem }
 .location-hours { width:100%; margin:1rem 0 1.5rem; border-top:1px solid var(--line); padding-top:1rem }
 .location-hours h4 { margin-bottom:.5rem; font-size:.76rem }

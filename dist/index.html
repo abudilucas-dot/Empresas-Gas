@@ -194,7 +194,8 @@ button svg,a svg { flex:none }
 .location-head h3 { margin:.8rem 0; font-size:2.4rem }
 .location-about { font-size:.77rem; line-height:1.8; color:var(--muted) }
 .location-grid address { font-style:normal; font-size:.85rem; color:var(--muted); margin-bottom:.8rem }
-.location-phone { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:750 }
+.location-phones { display:flex; flex-wrap:wrap; gap:0 1.2rem }
+.location-phone { white-space:nowrap; display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:750 }
 .location-phone:hover { text-decoration:underline; text-underline-offset:.3rem }
 .location-hours { width:100%; margin:1rem 0 1.5rem; border-top:1px solid var(--line); padding-top:1rem }
 .location-hours h4 { margin-bottom:.5rem; font-size:.76rem }
@@ -648,7 +649,7 @@ footer .text-link { font-size:.7rem }
           <article id="endereco-lar" data-reveal>
             <div class="location-head"><small>JARDIM REBOUÇAS</small><h3>Gás Lar</h3><p class="location-about">Desde 2016 · Revenda Ultragaz<br>Gás de cozinha e água mineral.</p></div>
             <address>Av. Pioneiro Antônio Franco de Morais, 2494<br>Jardim Rebouças, Maringá – PR<br>CEP 87083-633</address>
-            <a class="location-phone" href="tel:+5544997726124">(44) 99772-6124</a>
+            <div class="location-phones"><a class="location-phone" href="tel:+5544997726124">(44) 99772-6124</a></div>
             <div class="location-hours">
               <h4>Horários</h4>
               <dl>
@@ -671,10 +672,10 @@ footer .text-link { font-size:.7rem }
           <article id="endereco-madrid" data-reveal>
             <div class="location-head"><small>CIDADE ALTA</small><h3>Madrid Gás</h3><p class="location-about">Desde outubro de 2009<br>Gás P13 e P45, água, bebidas, descartáveis e Natura.</p></div>
             <address>Av. Carmen Miranda, 1875<br>Conj. Res. Cidade Alta, Maringá – PR<br>CEP 87053-000</address>
-            <div>
+            <div class="location-phones">
               <a class="location-phone" href="tel:+554432228990">(44) 3222-8990</a>
-              <p><a class="location-phone" href="https://wa.me/5544997743689" target="_blank" rel="noopener" aria-label="WhatsApp da Madrid Gás, (44) 99774-3689">(44) 99774-3689</a></p>
-              <p><a class="location-phone" href="https://wa.me/5544984229367" target="_blank" rel="noopener" aria-label="WhatsApp da Madrid Gás, (44) 98422-9367">(44) 98422-9367</a></p>
+              <a class="location-phone" href="https://wa.me/5544997743689" target="_blank" rel="noopener" aria-label="WhatsApp da Madrid Gás, (44) 99774-3689">(44) 99774-3689</a>
+              <a class="location-phone" href="https://wa.me/5544984229367" target="_blank" rel="noopener" aria-label="WhatsApp da Madrid Gás, (44) 98422-9367">(44) 98422-9367</a>
             </div>
             <div class="location-hours">
               <h4>Horários</h4>
