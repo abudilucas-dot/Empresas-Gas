@@ -1,3 +1,35 @@
+const companies = {
+  lar: { name: "Gás Lar", region: "Jardim Rebouças", whatsapp: "5544997726124", instagram: "gaslarmaringa" },
+  madrid: { name: "Madrid Gás", region: "Cidade Alta", whatsapp: "5544997743689", instagram: "madridgas1" },
+};
+let activeUnit = "lar";
+try {
+  const saved = sessionStorage.getItem("gas-unit");
+  if (companies[saved]) activeUnit = saved;
+} catch {}
+
+function updateContactLinks() {
+  const company = companies[activeUnit];
+  document.querySelectorAll("[data-unit-name]").forEach((node) => { node.textContent = company.name; });
+  document.querySelectorAll("[data-unit-region]").forEach((node) => { node.textContent = company.region; });
+  document.querySelectorAll("[data-unit-picker]").forEach((select) => { select.value = activeUnit; });
+  document.querySelectorAll("[data-current-whatsapp]").forEach((link) => {
+    const product = link.hasAttribute("data-product-order") ? models[current].title : "gás ou água mineral";
+    const url = new URL(`https://wa.me/${company.whatsapp}`);
+    url.searchParams.set("text", `Olá, equipe da ${company.name}! Gostaria de fazer um pedido de ${product}. Podem me informar a disponibilidade, o valor e o prazo de entrega para o meu endereço?`);
+    link.href = url.href;
+  });
+}
+function chooseUnit(key, { persist = true } = {}) {
+  if (!companies[key]) return;
+  activeUnit = key;
+  if (persist) {
+    try { sessionStorage.setItem("gas-unit", key); } catch {}
+  }
+  updateContactLinks();
+  if (preparedAnswers.length) updateQuoteChannels();
+}
+
 const viewer = document.querySelector("[data-viewer]");
 const canvas = viewer.querySelector(".viewer-canvas");
 const activate = viewer.querySelector(".viewer-activate");
@@ -14,6 +46,23 @@ const models = {
   p45: { title: "P45", detail: "45 kg · Maior consumo", poster: "assets/botijao-p45.webp", alt: "Visualização do botijão P45 azul" },
   water: { title: "Galão", detail: "Água mineral", poster: "assets/galao.webp", alt: "Visualização do galão de água mineral" },
 };
+const productPresentation = {
+  p13: { title: "Gás para a rotina da sua casa.", copy: "O P13 é o botijão de 13 kg para cozinhas residenciais. Consulte a disponibilidade e a entrega com a sua revenda.", spec: "13 kg de GLP", use: "Uso residencial", index: "01 / 03" },
+  p45: { title: "Gás para quem precisa de mais.", copy: "O P45 tem 45 kg de GLP e atende operações de maior consumo, como comércios e cozinhas profissionais. Consulte a disponibilidade.", spec: "45 kg de GLP", use: "Maior consumo", index: "02 / 03" },
+  water: { title: "Água para o seu dia a dia.", copy: "As duas revendas trabalham com água mineral. Consulte as marcas, os volumes disponíveis e a entrega para a sua casa ou empresa.", spec: "Água mineral", use: "Casa e empresa", index: "03 / 03" },
+};
+function updateProductPresentation(key) {
+  const info = productPresentation[key];
+  document.querySelector("#product-heading").textContent = info.title;
+  document.querySelector("#product-copy").textContent = info.copy;
+  document.querySelector("#product-spec").textContent = info.spec;
+  document.querySelector("#product-use").textContent = info.use;
+  document.querySelector("[data-product-index]").textContent = info.index;
+  document.querySelector("[data-product-order-label]").textContent = key === "water" ? "Pedir água no WhatsApp" : `Pedir ${models[key].title} no WhatsApp`;
+  const copy = document.querySelector("[data-product-copy]");
+  if (!motion.matches) copy.animate?.([{ opacity: .55, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 230, easing: "ease-out" });
+  updateContactLinks();
+}
 let current = "p13";
 let rendered;
 let loading = false;
@@ -40,6 +89,7 @@ function selectModel(key) {
   viewer.dataset.product = key;
   heading.textContent = model.title;
   description.textContent = model.detail;
+  updateProductPresentation(key);
   options.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.model === key)));
   if (key === "water") setDetail(false);
   detail.hidden = !rendered || key === "water";
@@ -244,20 +294,6 @@ dialog.addEventListener("click", (event) => {
       event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
 
-const deliverySwitch = document.querySelector(".delivery-switch");
-const deliveryOptions = Array.from(deliverySwitch.querySelectorAll("button"));
-function chooseDelivery(active) {
-  deliverySwitch.closest(".delivery-contact").dataset.selected = active.dataset.delivery;
-  deliveryOptions.forEach((button) => {
-    const selected = button === active;
-    button.setAttribute("aria-pressed", String(selected));
-    document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
-  });
-}
-deliveryOptions.forEach((button) => button.addEventListener("click", () => chooseDelivery(button)));
-chooseDelivery(deliveryOptions[0]);
-deliverySwitch.hidden = false;
-
 if (navigator.clipboard?.writeText) {
   document.querySelectorAll(".location-actions .copy-address").forEach((button) => {
     button.hidden = false;
@@ -300,11 +336,11 @@ if ("IntersectionObserver" in window) {
   const links = Array.from(header.querySelectorAll("nav a"));
   const navObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      const currentLink = links.find((link) => link.hash === `#${entry.target.id}`);
-      if (!entry.isIntersecting) currentLink?.removeAttribute("aria-current");
+      const matching = links.filter((link) => link.hash === `#${entry.target.id}`);
+      if (!entry.isIntersecting) matching.forEach((link) => link.removeAttribute("aria-current"));
       else {
         links.forEach((link) => link.removeAttribute("aria-current"));
-        currentLink?.setAttribute("aria-current", "location");
+        matching.forEach((link) => link.setAttribute("aria-current", "location"));
       }
     }
   }, { rootMargin: "-28% 0px -55%" });
@@ -318,10 +354,7 @@ const quoteFeedback = document.querySelector(".quote-feedback");
 const quoteWhatsapp = document.querySelector("[data-quote-whatsapp]");
 const quoteInstagram = document.querySelector("[data-quote-instagram]");
 const quoteCompany = document.querySelector("#cotacao-unidade");
-const quoteCompanies = {
-  madrid: { name: "Madrid Gás", whatsapp: "5544997743689", instagram: "madridgas1" },
-  lar: { name: "Gás Lar", whatsapp: "5544997726124", instagram: "gaslarmaringa" },
-};
+const quoteCompanies = companies;
 let preparedAnswers = [];
 
 function updateQuoteChannels() {
@@ -338,7 +371,7 @@ function updateQuoteChannels() {
   quoteFeedback.textContent = `Resumo preparado para a ${company.name}.`;
 }
 
-quoteCompany.addEventListener("change", updateQuoteChannels);
+
 quoteInstagram.addEventListener("click", () => {
   if (navigator.clipboard?.writeText) {
     void navigator.clipboard.writeText(quoteSummary.value).then(
@@ -356,15 +389,22 @@ const quoteLabels = [
   ["fornecedor", "Fornecedor atual"],
   ["quantidade", "Consumo semanal"],
 ];
+function updateQuoteProgress() {
+  const answered = quoteLabels.filter(([key]) => String(quote.elements.namedItem(key).value).trim()).length;
+  document.querySelector("[data-quote-progress]").textContent = `${answered} de 3 respostas`;
+}
 quote.addEventListener("input", (event) => {
   event.target.setCustomValidity?.("");
   quoteResult.hidden = true;
   quoteFeedback.textContent = "";
+  updateQuoteProgress();
 });
 quote.addEventListener("submit", (event) => {
   event.preventDefault();
   const values = new FormData(quote);
   const lines = [];
+  const product = String(values.get("produto") ?? "").trim();
+  if (product) lines.push(`Tipo de botijão: ${product}`);
   for (const [key, label] of quoteLabels) {
     const answer = String(values.get(key) ?? "").trim();
     if (!answer) {
@@ -391,3 +431,28 @@ document.querySelector("[data-copy-quote]").addEventListener("click", async () =
   }
 });
 quote.hidden = false;
+
+// A unit choice is remembered for this browser tab, without storing personal data.
+document.querySelectorAll("[data-unit-picker]").forEach((select) => {
+  select.addEventListener("change", () => chooseUnit(select.value));
+});
+document.querySelectorAll("[data-select-unit]").forEach((link) => {
+  link.addEventListener("click", () => chooseUnit(link.dataset.selectUnit));
+});
+chooseUnit(activeUnit, { persist: false });
+
+const mobileMenu = document.querySelector(".mobile-menu");
+mobileMenu.addEventListener("toggle", () => {
+  mobileMenu.querySelector("summary").setAttribute("aria-label", mobileMenu.open ? "Fechar menu de navegação" : "Abrir menu de navegação");
+});
+mobileMenu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => { mobileMenu.open = false; }));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") mobileMenu.open = false;
+});
+document.addEventListener("click", (event) => {
+  if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
+});
+const mobileOrder = document.querySelector(".mobile-order");
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => { mobileOrder.hidden = entry.isIntersecting; }).observe(document.querySelector(".hero"));
+} else mobileOrder.hidden = false;

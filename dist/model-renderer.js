@@ -1,22 +1,6 @@
 import * as THREE from "./assets/three.module.min.js";
 import { GLTFLoader } from "./assets/loaders/GLTFLoader.js";
 
-const finish = (color, roughness = .31, metalness = .43) =>
-  new THREE.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: .62 });
-
-function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
-  const piece = new THREE.Mesh(geometry, material);
-  piece.position.set(x, y, z);
-  parent.add(piece);
-  return piece;
-}
-
-function ring(parent, radius, thickness, y, material) {
-  const piece = mesh(parent, new THREE.TorusGeometry(radius, thickness, 12, 64), material, 0, y);
-  piece.rotation.x = Math.PI / 2;
-  return piece;
-}
-
 async function studioEnvironment() {
   // Baked studio reflections in RGBE8 avoid generating a PMREM on every visit.
   const response = await fetch("./assets/studio.env.gz");
@@ -125,15 +109,6 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
   undersideFill.position.set(-2, -4, 3);
   scene.add(undersideFill);
 
-  const plinth = new THREE.Group();
-  const graphite = finish(0x152d3e, .41, .36);
-  const plinthTop = finish(0x2e5165, .46, .3);
-  const band = new THREE.MeshBasicMaterial({ color: 0x86cde5 });
-  mesh(plinth, new THREE.CylinderGeometry(1.33, 1.40, .17, 72), graphite, 0, -1.57);
-  mesh(plinth, new THREE.CylinderGeometry(1.28, 1.33, .055, 72), plinthTop, 0, -1.48);
-  ring(plinth, 1.345, .014, -1.52, band);
-  scene.add(plinth);
-
   let contextLost = false;
   const models = new Map();
   let current;
@@ -220,17 +195,12 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     camera.zoom = mix(1, detailZoom, detail);
     camera.updateProjectionMatrix();
 
-    const stand = THREE.MathUtils.smoothstep(elevation, .035, .18) *
-      (1 - THREE.MathUtils.smoothstep(detail, .04, .48));
-    plinth.visible = stand > .01;
-    plinth.scale.y = Math.max(stand, .01);
-    plinth.position.y = -1.6 * (1 - stand);
     renderer.render(scene, camera);
 
     const unsettled = entry < 1 || Math.abs(azimuth - targetAzimuth) > settlingThreshold ||
       Math.abs(elevation - targetElevation) > settlingThreshold ||
       Math.abs(detail - targetDetail) > settlingThreshold;
-    onState({ noPlinth: !plinth.visible, settled: !unsettled, product: current?.id });
+    onState({ noPlinth: true, settled: !unsettled, product: current?.id });
     if (unsettled) schedule();
     else previousTime = 0;
   }
@@ -275,7 +245,6 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     current = next;
     fitCamera();
     scene.add(current.root);
-    band.color.setHex(model === "p45" ? 0xffbb7b : model === "water" ? 0x65e5e9 : 0x86cde5);
     await renderer.compileAsync(scene, camera);
     if (current !== next || contextLost) return;
     preparing = false;
