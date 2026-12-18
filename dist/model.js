@@ -8,11 +8,12 @@ export async function mountModel(container, onLost, motion) {
   const pending = new Map();
   const cleanup = [];
 
-  function updateState({ noPlinth, settled, revision, product }) {
+  function updateState({ noPlinth, settled, revision, product, preparedProducts }) {
     if (worker && revision !== requestId) return;
     container.toggleAttribute("data-no-plinth", noPlinth);
     container.toggleAttribute("data-settled", settled);
     if (product) container.dataset.renderedProduct = product;
+    if (preparedProducts) container.dataset.preparedProducts = preparedProducts.join(" ");
   }
   function stop() {
     if (failed) return;
@@ -58,6 +59,7 @@ export async function mountModel(container, onLost, motion) {
   const settings = () => ({
     width: size()[0], height: size()[1],
     pixelRatio: devicePixelRatio || 1, reducedMotion: motion.matches,
+    preloadModels: !navigator.connection?.saveData && !matchMedia("(prefers-reduced-data: reduce)").matches,
   });
 
   surface = createSurface();

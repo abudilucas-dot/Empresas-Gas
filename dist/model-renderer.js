@@ -88,7 +88,7 @@ async function loadProduct(id) {
   };
 }
 
-export async function createModelRenderer({ canvas, width, height, pixelRatio, reducedMotion, onLost, onState }) {
+export async function createModelRenderer({ canvas, width, height, pixelRatio, reducedMotion, preloadModels = false, onLost, onState }) {
   const motion = { matches: reducedMotion };
   const requestFrame = globalThis.requestAnimationFrame?.bind(globalThis)
     ?? ((callback) => setTimeout(() => callback(performance.now()), 16));
@@ -111,6 +111,14 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
 
   let contextLost = false;
   const models = new Map();
+  const prepared = new Map();
+  const readyProducts = new Set();
+  const warmAttempts = new Set();
+  const requestIdle = globalThis.requestIdleCallback?.bind(globalThis)
+    ?? ((callback) => setTimeout(callback, 120));
+  const cancelIdle = globalThis.cancelIdleCallback?.bind(globalThis) ?? clearTimeout;
+  let warmJob = null;
+  let warming = false;
   let current;
   let selection = 0;
   let outgoing;
@@ -200,9 +208,61 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     const unsettled = entry < 1 || Math.abs(azimuth - targetAzimuth) > settlingThreshold ||
       Math.abs(elevation - targetElevation) > settlingThreshold ||
       Math.abs(detail - targetDetail) > settlingThreshold;
-    onState({ noPlinth: true, settled: !unsettled, product: current?.id });
+    publishState(!unsettled);
     if (unsettled) schedule();
-    else previousTime = 0;
+    else { previousTime = 0; scheduleWarmup(); }
+  }
+
+  function publishState(settled) {
+    onState({ noPlinth: true, settled, product: current?.id, preparedProducts: [...readyProducts] });
+  }
+
+  function prepare(model) {
+    if (disposed || contextLost) return Promise.reject(new Error("3D renderer unavailable"));
+    if (!models.has(model)) {
+      models.set(model, loadProduct(model).catch((error) => {
+        models.delete(model);
+        throw error;
+      }));
+    }
+    if (!prepared.has(model)) {
+      const job = models.get(model).then(async (product) => {
+        if (disposed || contextLost) throw new Error("3D renderer unavailable");
+        // Compile against the live studio's lights and environment without
+        // adding the next model to the visible scene or changing its camera.
+        await renderer.compileAsync(product.root, camera, scene);
+        if (disposed || contextLost) throw new Error("3D renderer unavailable");
+        readyProducts.add(model);
+        return product;
+      }).catch((error) => {
+        prepared.delete(model);
+        throw error;
+      });
+      prepared.set(model, job);
+    }
+    return prepared.get(model);
+  }
+
+  function scheduleWarmup() {
+    if (!preloadModels || disposed || contextLost || !active || preparing || frame || warming || warmJob !== null) return;
+    const model = ["p13", "p45", "water"].find((id) => !readyProducts.has(id) && !warmAttempts.has(id));
+    if (!model) return;
+    warmJob = requestIdle(async () => {
+      warmJob = null;
+      if (disposed || contextLost || !active || preparing || frame) return;
+      warmAttempts.add(model);
+      warming = true;
+      try {
+        await prepare(model);
+        if (!disposed && !contextLost) publishState(!frame && !preparing);
+      } catch {
+        // A background failure leaves the current product intact. Selecting
+        // the failed product explicitly can retry its fetch/compilation.
+      } finally {
+        warming = false;
+        scheduleWarmup();
+      }
+    }, { timeout: 1200 });
   }
 
   function fitCamera() {
@@ -227,13 +287,7 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
 
   async function select(model) {
     const revision = ++selection;
-    if (!models.has(model)) {
-      models.set(model, loadProduct(model).catch((error) => {
-        models.delete(model);
-        throw error;
-      }));
-    }
-    const next = await models.get(model);
+    const next = await prepare(model);
     if (revision !== selection || contextLost || disposed) return;
     if (next === current) { schedule(); return; }
     preparing = true;
@@ -245,8 +299,6 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     current = next;
     fitCamera();
     scene.add(current.root);
-    await renderer.compileAsync(scene, camera);
-    if (current !== next || contextLost) return;
     preparing = false;
     start = null;
     if (active) render(performance.now());
@@ -267,6 +319,7 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     if (disposed) return;
     disposed = true;
     cancelFrame(frame);
+    if (warmJob !== null) cancelIdle(warmJob);
     const resources = new Set();
     function disposeResource(resource) {
       if (!resource || resources.has(resource)) return;
@@ -303,7 +356,10 @@ export async function createModelRenderer({ canvas, width, height, pixelRatio, r
     setActive(next) {
       active = next;
       if (active) schedule();
-      else { cancelFrame(frame); frame = 0; previousTime = 0; }
+      else {
+        cancelFrame(frame); frame = 0; previousTime = 0;
+        if (warmJob !== null) { cancelIdle(warmJob); warmJob = null; }
+      }
     },
     setReducedMotion(next) {
       motion.matches = next;

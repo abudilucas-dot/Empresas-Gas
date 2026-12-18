@@ -9,10 +9,10 @@ self.addEventListener("message", async ({ data }) => {
     if (data.method === "init") {
       engine = await createModelRenderer({
         canvas: data.canvas, width: data.width, height: data.height,
-        pixelRatio: data.pixelRatio, reducedMotion: data.reducedMotion,
+        pixelRatio: data.pixelRatio, reducedMotion: data.reducedMotion, preloadModels: data.preloadModels,
         onLost: () => self.postMessage({ type: "lost" }),
         onState: (state) => {
-          const key = `${state.noPlinth}:${state.settled}:${state.product}`;
+          const key = `${state.noPlinth}:${state.settled}:${state.product}:${state.preparedProducts.join(" ")}`;
           if (key === previousState) return;
           previousState = key;
           self.postMessage({ type: "state", revision, ...state });

@@ -12,4 +12,4 @@ Os GLBs preservam as superfícies e as proporções dos arquivos recebidos. No P
 
 As partes superiores dos botijões são separadas dos próprios triângulos existentes para a vista da alça. Nenhuma geometria artificial de botijão ou de galão é acrescentada. As imagens estáticas do catálogo foram renderizadas a partir destes mesmos GLBs.
 
-O site carrega apenas o modelo selecionado, mantém os demais sob demanda e renderiza em um worker quando o navegador oferece suporte. O carregador glTF é o GLTFLoader do Three.js r160, com a licença MIT preservada em `../three-LICENSE.txt`.
+O modelo selecionado carrega primeiro. Com o catálogo visível e a animação em repouso, os demais modelos são preparados em segundo plano: arquivos, materiais e shaders ficam em cache para as próximas trocas. Essa preparação não altera a cena exibida nem os movimentos da animação. Em economia de dados, apenas o produto solicitado é carregado. A renderização usa um worker quando o navegador oferece suporte. O carregador glTF é o GLTFLoader do Three.js r160, com a licença MIT preservada em `../three-LICENSE.txt`.

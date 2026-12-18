@@ -117,8 +117,7 @@ button svg,a svg { flex:none }
 .viewer-scene { position:relative; height:clamp(21rem,32vw,30rem); background:radial-gradient(ellipse at 50% 50%,#fafbf7,#eaece8 72%); isolation:isolate }
 .viewer-poster,.viewer-canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
 .viewer[data-ready] .viewer-poster { visibility:hidden }
-.viewer[data-loading] .viewer-poster { visibility:visible }
-.viewer[data-loading] .viewer-canvas { visibility:hidden }
+.viewer[data-loading]:not([data-ready]) .viewer-canvas { visibility:hidden }
 .viewer-canvas canvas { width:100%; height:100%; cursor:grab; touch-action:none }
 .viewer-canvas canvas:active { cursor:grabbing }
 .viewer-canvas:focus-visible { outline-offset:-4px }
