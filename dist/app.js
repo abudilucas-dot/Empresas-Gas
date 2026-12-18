@@ -13,8 +13,10 @@ function updateContactLinks() {
   document.querySelectorAll("[data-unit-name]").forEach((node) => { node.textContent = company.name; });
   document.querySelectorAll("[data-unit-region]").forEach((node) => { node.textContent = company.region; });
   document.querySelectorAll("[data-unit-picker]").forEach((select) => { select.value = activeUnit; });
+  document.querySelectorAll("[data-unit-card]").forEach((card) => card.toggleAttribute("data-selected", card.dataset.unitCard === activeUnit));
   document.querySelectorAll("[data-current-whatsapp]").forEach((link) => {
-    const product = link.hasAttribute("data-product-order") ? models[current].title : "gás ou água mineral";
+    const cardProducts = { p13: "um botijão P13 (13 kg)", p45: "um botijão P45 (45 kg)", water: "água mineral em galão de 20 litros" };
+    const product = cardProducts[link.dataset.orderProduct] ?? (link.hasAttribute("data-product-order") ? models[current].title : "gás ou água mineral");
     const url = new URL(`https://wa.me/${company.whatsapp}`);
     url.searchParams.set("text", `Olá, equipe da ${company.name}! Gostaria de fazer um pedido de ${product}. Podem me informar a disponibilidade, o valor e o prazo de entrega para o meu endereço?`);
     link.href = url.href;
@@ -176,9 +178,12 @@ function setDetail(next) {
   rendered?.inspect(next);
 }
 detail.addEventListener("click", () => setDetail(detail.getAttribute("aria-pressed") === "false"));
+const explorer = document.querySelector("#explorar-3d");
+explorer?.addEventListener("toggle", () => { if (explorer.open) void enableModel(); });
 document.querySelectorAll("[data-show-model]").forEach((link) => {
   link.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    if (explorer) explorer.open = true;
     selectModel(link.dataset.showModel);
     void enableModel();
   });
@@ -191,7 +196,7 @@ if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-data: reduc
   };
   if ("IntersectionObserver" in window) {
     const modelObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (!entry.isIntersecting || (explorer && !explorer.open)) return;
       modelObserver.disconnect();
       loadWhenIdle();
     }, { threshold: .18 });
@@ -391,9 +396,10 @@ const quoteLabels = [
 ];
 function updateQuoteProgress() {
   const answered = quoteLabels.filter(([key]) => String(quote.elements.namedItem(key).value).trim()).length;
-  document.querySelector("[data-quote-progress]").textContent = `${answered} de 3 respostas`;
+  document.querySelector("[data-quote-progress]").textContent = `${answered} de 3 dados de compra`;
 }
 quote.addEventListener("input", (event) => {
+  if (event.target.matches("[data-unit-picker]")) return;
   event.target.setCustomValidity?.("");
   quoteResult.hidden = true;
   quoteFeedback.textContent = "";
@@ -403,8 +409,12 @@ quote.addEventListener("submit", (event) => {
   event.preventDefault();
   const values = new FormData(quote);
   const lines = [];
+  for (const [key, label] of [["empresa", "Empresa"], ["tipo", "Tipo de estabelecimento"]]) {
+    const answer = String(values.get(key) ?? "").trim();
+    if (answer) lines.push(`${label}: ${answer}`);
+  }
   const product = String(values.get("produto") ?? "").trim();
-  if (product) lines.push(`Tipo de botijão: ${product}`);
+  if (product) lines.push(`Produto de interesse: ${product}`);
   for (const [key, label] of quoteLabels) {
     const answer = String(values.get(key) ?? "").trim();
     if (!answer) {
