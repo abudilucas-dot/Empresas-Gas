@@ -773,7 +773,7 @@ body:has(dialog[open]) .desktop-whatsapp { display:none }
  .hero h1 { font-size:clamp(2.45rem,11vw,3.25rem); max-width:15ch; line-height:1.1 }
  .hero-desc { font-size:.88rem; max-width:24rem }
  /* Fill the visible mobile viewport, including browser toolbar changes. */
- .hero { min-height:calc(100svh - var(--header-height)); min-height:calc(100dvh - var(--header-height)); display:flex; align-items:center }
+ .hero { --header-height:65px; min-height:calc(100svh - var(--header-height)); min-height:calc(100dvh - var(--header-height)); display:flex; align-items:center }
  .hero-content { padding-block:clamp(1.5rem,4dvh,2.5rem) 4.25rem }
  .hero-image { object-position:34% 36%; transform:scale(1.08); transform-origin:34% 30% }
  .hero-scroll { display:grid; place-items:center; position:absolute; z-index:1; left:50%; bottom:.65rem; transform:translateX(-50%); width:2.75rem; height:2.75rem; color:#fff; opacity:.85 }
