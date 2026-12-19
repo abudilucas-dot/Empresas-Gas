@@ -602,6 +602,7 @@ dialog { overscroll-behavior:contain }
 .hero-actions .button-light { background:#ef995f; color:#0c2738; --icon-bg:#0c2738; --icon-fg:#fff }
 .hero-actions .button-light:hover { color:#fff }
 .hero-content { padding-block:clamp(3.5rem,6vw,6rem) 5rem }
+.hero-scroll { display:none }
 .hero-media::after { background:linear-gradient(90deg,#061e2ef5 0%,#061e2edc 34%,#061e2e57 70%,#061e2e0a 100%) }
 .desktop-nav { gap:clamp(.75rem,1.25vw,1.2rem) }
 .header-order { background:var(--accent) }
@@ -746,7 +747,13 @@ body:has(dialog[open]) .desktop-whatsapp { display:none }
 @media(max-width:47rem) {
  .hero h1 { font-size:clamp(2.45rem,11vw,3.25rem); max-width:15ch; line-height:1.1 }
  .hero-desc { font-size:.88rem; max-width:24rem }
- .hero-content { padding-block:3rem 4rem }
+ /* Fill the visible mobile viewport, including browser toolbar changes. */
+ .hero { min-height:calc(100svh - var(--header-height)); min-height:calc(100dvh - var(--header-height)); display:flex; align-items:center }
+ .hero-content { padding-block:clamp(1.5rem,4dvh,2.5rem) 4.25rem }
+ .hero-image { object-position:34% 36%; transform:scale(1.08); transform-origin:34% 30% }
+ .hero-scroll { display:grid; place-items:center; position:absolute; z-index:1; left:50%; bottom:.65rem; transform:translateX(-50%); width:2.75rem; height:2.75rem; color:#fff; opacity:.85 }
+ .hero-scroll:hover { opacity:1 }
+ .hero-scroll svg { width:1.35rem; height:1.35rem }
  .hero-actions { gap:.7rem }
  .hero-actions .button { min-width:13rem }
  .hero-media::after { background:linear-gradient(90deg,#061e2ee8,#061e2ba6) }
@@ -830,4 +837,12 @@ body:has(dialog[open]) .desktop-whatsapp { display:none }
 }
 @media(prefers-reduced-motion:no-preference) {
  .faq-list details[open]>div { animation:section-arrive .2s both }
+}
+
+@media(max-width:47rem) and (max-height:42rem) {
+ .hero h1 { font-size:clamp(2rem,10vw,2.65rem); line-height:1.08 }
+ .hero .eyebrow { margin-bottom:1rem }
+ .hero-desc { margin-top:1.1rem; line-height:1.65 }
+ .hero-actions { margin-top:1.1rem; gap:.4rem }
+ .hero-actions .button { min-height:2.8rem }
 }
