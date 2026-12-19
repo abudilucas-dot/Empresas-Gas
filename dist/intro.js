@@ -18,13 +18,14 @@ function restorePage() {
 
 function finish(immediate = false) {
   if (!root.hasAttribute('data-opening')) return;
+  if (root.dataset.opening === 'leaving' && !immediate) return;
   ++run;
   clearTimeout(limitTimer);
   clearTimeout(leaveTimer);
   clearTimeout(window.introFailSafe);
   if (immediate || reduce.matches) return restorePage();
   root.dataset.opening = 'leaving';
-  leaveTimer = setTimeout(restorePage, 480);
+  leaveTimer = setTimeout(restorePage, 360);
 }
 
 async function start() {
@@ -47,7 +48,7 @@ async function start() {
   const photo = document.querySelector('.hero-image');
   await Promise.allSettled([document.fonts.ready, photo.decode()]);
   if (thisRun !== run) return;
-  const remaining = Math.max(0, 850 - (performance.now() - started));
+  const remaining = Math.max(0, 1160 - (performance.now() - started));
   leaveTimer = setTimeout(() => { if (thisRun === run) finish(); }, remaining);
 }
 

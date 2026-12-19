@@ -2,7 +2,8 @@
 @property --header-height { syntax:"<length>"; inherits:false; initial-value:89px }
 :root { color-scheme:light; --ink:#122a36; --blue:#124cc5; --paper:#f5f4ef; --muted:#52636a; --line:#d3d9d9; --sans:Manrope,Arial,sans-serif; --header-height:89px; --radius-control:999px; --control-height:3.25rem; --control-height-small:2.75rem }
 * ,*::before,*::after { box-sizing:border-box }
-html { scroll-behavior:smooth; scroll-padding-top:calc(var(--header-height) + 18px) }
+html { scrollbar-width:none; scroll-behavior:smooth; scroll-padding-top:calc(var(--header-height) + 18px) }
+html::-webkit-scrollbar { display:none; width:0; height:0 }
 body { margin:0; color:var(--ink); background:var(--paper); font:500 1rem/1.7 var(--sans) }
 h1,h2,h3,h4,p,figure { margin:0 }
 h1,h2,h3 { font-weight:800; letter-spacing:-.055em; line-height:1.06; text-wrap:balance }
@@ -551,21 +552,22 @@ html[data-opening] { overflow:hidden }
 .intro-brands img { width:2rem; height:2rem; border-radius:8px }
 .intro-brands i { width:1px; height:1.6rem; background:#557080 }
 .intro-heading { font-size:clamp(2.25rem,5vw,4.25rem); font-weight:800; letter-spacing:-.055em; line-height:1.08 }
-.intro-heading em { color:#c4dcff; font:italic 1.08em/1.1 Georgia,serif; letter-spacing:-.05em }
-.intro-route { position:relative; width:min(80%,23rem); height:5rem; margin:2rem auto 0; border-bottom:1px solid #3a586a }
-.intro-route::before,.intro-route::after { content:""; position:absolute; width:7px; height:7px; bottom:-4px; border-radius:50%; background:#b5d4f5 }
+.intro-heading em { color:#f1a36e; font:italic 1.08em/1.1 Georgia,serif; letter-spacing:-.05em }
+.intro-route { position:relative; width:min(80%,23rem); height:4.5rem; margin:2.25rem auto 0; border-bottom:1px solid #3a586a }
+.intro-route::before,.intro-route::after { content:""; position:absolute; width:7px; height:7px; bottom:-4px; border-radius:50%; background:#efaa78 }
 .intro-route::before { left:0 }
 .intro-route::after { right:0 }
-.intro-route-line { position:absolute; bottom:-1px; left:0; width:100%; height:2px; background:#b5d4f5; transform:scaleX(0); transform-origin:left }
-.intro-truck { position:absolute; width:64px; height:44px; bottom:4px; left:calc(50% - 32px); color:#c4dcff }
-html[data-opening=active] .intro-center { animation:intro-content .45s both }
-html[data-opening=active] .intro-truck { animation:delivery-route .85s cubic-bezier(.2,.6,.3,1) both }
-html[data-opening=active] .intro-route-line { animation:route-draw .85s cubic-bezier(.2,.6,.3,1) both }
-html[data-opening=leaving] .site-intro { animation:intro-exit .48s cubic-bezier(.7,0,.2,1) both; pointer-events:none }
+.intro-route-line { position:absolute; bottom:-1px; left:0; width:100%; height:2px; background:#efaa78; transform:scaleX(0); transform-origin:left }
+.intro-drive { position:absolute; left:0; bottom:6px; width:calc(100% - 64px); height:44px; transform:translate3d(0,0,0) }
+.intro-truck { width:64px; height:44px; color:#efc5a8 }
+html[data-opening] .intro-center { animation:intro-content .5s cubic-bezier(.2,.6,.2,1) both }
+html[data-opening] .intro-drive { animation:delivery-route 1.05s cubic-bezier(.22,.7,.25,1) .08s both }
+html[data-opening] .intro-route-line { animation:route-draw 1.05s cubic-bezier(.22,.7,.25,1) .08s both }
+html[data-opening=leaving] .site-intro { animation:intro-exit .36s ease-out both; pointer-events:none }
 @keyframes intro-content { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
-@keyframes delivery-route { from { left:0; opacity:.2 } to { left:calc(100% - 64px); opacity:1 } }
+@keyframes delivery-route { from { transform:translate3d(0,0,0) } to { transform:translate3d(100%,0,0) } }
 @keyframes route-draw { to { transform:scaleX(1) } }
-@keyframes intro-exit { to { transform:translateY(-101%) } }
+@keyframes intro-exit { to { opacity:0; visibility:hidden } }
 @media(max-width:47rem) {
   .product-order .button { height:auto; min-height:3.3rem; padding:.45rem .45rem .45rem .8rem; gap:.4rem }
   .product-order .button .action-arrow { width:1.75rem; height:1.75rem; padding:.36rem }
@@ -584,11 +586,11 @@ html[data-opening=leaving] .site-intro { animation:intro-exit .48s cubic-bezier(
   .button::before { transition:none }
 }
 
-html[data-opening=active] .hero-content>* { animation-play-state:paused }
+/* The intro already reveals this composition; do not start another entrance afterward. */
+html[data-home-intro] .hero-content>* { animation:none }
 
-/* Keep the scrollbar gutter stable while the entrance or a modal locks scrolling. */
+/* Page scrollbars stay hidden from first paint; nested controls retain native scrollbars. */
 html.lenis,html.lenis body { height:auto }
-html.lenis { scrollbar-gutter:stable }
 html.lenis.lenis-stopped { overflow:hidden }
 dialog { overscroll-behavior:contain }
 
