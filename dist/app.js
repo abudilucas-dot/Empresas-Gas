@@ -404,6 +404,7 @@ quote.addEventListener("input", (event) => {
   quoteResult.hidden = true;
   quoteFeedback.textContent = "";
   updateQuoteProgress();
+  document.querySelector("[data-clear-feedback]").textContent = "";
 });
 quote.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -439,6 +440,21 @@ document.querySelector("[data-copy-quote]").addEventListener("click", async () =
     quoteSummary.select();
     quoteFeedback.textContent = "Texto selecionado. Use a opção de copiar do seu dispositivo.";
   }
+});
+// Clear only this page: messages and the device clipboard are outside this reset.
+document.querySelector("[data-clear-quote]").addEventListener("click", () => {
+  quote.reset();
+  quote.querySelectorAll("input").forEach((field) => field.setCustomValidity(""));
+  quoteCompany.value = activeUnit;
+  preparedAnswers = [];
+  quoteSummary.value = "";
+  quoteFeedback.textContent = "";
+  quoteResult.hidden = true;
+  quoteWhatsapp.removeAttribute("href");
+  quoteInstagram.href = `https://ig.me/m/${companies[activeUnit].instagram}`;
+  updateQuoteProgress();
+  document.querySelector("[data-clear-feedback]").textContent = "Dados apagados desta página. Textos copiados podem continuar na área de transferência do aparelho; mensagens já enviadas não são apagadas.";
+  quote.querySelector("input").focus();
 });
 quote.hidden = false;
 
