@@ -6,7 +6,7 @@ Render user content through text/value properties, never HTML. Unit destinations
 
 ## Build and publish
 
-Run these commands before committing a change:
+Run these commands before committing changes to executable code, HTML, CSS, assets, build configuration or security policies. For documentation-only changes, review consistency and run `git diff --check`; no site rebuild or publication is needed.
 
 ```sh
 node scripts/build.mjs
